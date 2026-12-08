@@ -1,25 +1,65 @@
 const UI = {
-    ru: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Случайный ученик", game5: "Қыз қуу", p: "Игрок", bot: "🤖 Бот (ИИ)", win: " победил(а)!", draw: "Ничья!", hand: "В руке: ", hit: "Сбито: " },
-    kz: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Сақа: ", hit: "Кеней: " }
+    ru: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Случайный ученик", game5: "Қыз қуу", p: "Игрок", bot: "🤖 Бот (ИИ)", win: " победил(а)!", draw: "Ничья!", hand: "В руке: ", hit: "Сбито: ", aiRace: "🤖 ИИ скачет...", kqGap: "Разрыв: ", kqCaught: " (догнал!)", kqEscaped: " (оторвалась!)" },
+    kz: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Сақа: ", hit: "Кеней: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
+    kk: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Сақа: ", hit: "Кеней: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
+    en: { game1: "Arkan Tartys", game2: "Baige", game3: "Asyk Atu", game4: "Random Student", game5: "Kyz Quu", p: "Player", bot: "🤖 Bot (AI)", win: " wins!", draw: "Draw!", hand: "In hand: ", hit: "Hit: ", aiRace: "🤖 AI is racing...", kqGap: "Gap: ", kqCaught: " (caught up!)", kqEscaped: " (broke away!)" }
 };
+
+function getAppLang() {
+    const raw = localStorage.getItem('siteLanguage') || localStorage.getItem('gameLang') || 'ru';
+    return UI[raw] ? raw : 'ru';
+}
 
 const diffMap = { 'easy': 6000, 'medium': 5000, 'hard': 4000, 'impossible': 3000 };
 const sounds = { correct: new Audio('da.mp3'), wrong: new Audio('net.mp3'), win: new Audio('win.mp3') };
-function playSnd(name) { if(sounds[name]) { const c = sounds[name].cloneNode(); c.volume=0.2; c.play().catch(()=>{}); } }
+function playSnd(name) {
+    const s = sounds[name];
+    if (s) {
+        try {
+            s.pause();
+            s.currentTime = 0;
+            s.volume = 0.2;
+            s.play().catch(() => {});
+        } catch (e) {}
+    }
+}
 
 function setTxt(id, txt) { const el = document.getElementById(id); if (el) el.innerText = txt; }
 function setDisplay(id, style) { const el = document.getElementById(id); if (el) el.style.display = style; }
 
-// --- ГЕНЕРАЦИЯ ВОПРОСОВ (Только пользовательский ИИ) ---
+// --- ГЕНЕРАЦИЯ ВОПРОСОВ (Пользовательский ИИ с резервной математикой) ---
 function generateQuestionData() {
-    const savedData = localStorage.getItem('myCustomQuestions');
+    const savedData = localStorage.getItem('myCustomQuestions') || localStorage.getItem('custom_questions');
     if (savedData) {
-        let customDB = JSON.parse(savedData);
-        const q = customDB[Math.floor(Math.random() * customDB.length)];
-        return { text: q.q, correct: q.correct, options: [q.correct, ...q.wrong].sort(() => Math.random() - 0.5) };
-    } else {
-        return { text: "Ошибка: Вопросы не загружены!", correct: "Ок", options: ["Ок", "-", "-", "-"] };
+        try {
+            const customDB = JSON.parse(savedData);
+            if (Array.isArray(customDB) && customDB.length > 0) {
+                const q = customDB[Math.floor(Math.random() * customDB.length)];
+                if (q && q.q && q.correct !== undefined && Array.isArray(q.wrong)) {
+                    return { text: q.q, correct: q.correct, options: [q.correct, ...q.wrong].sort(() => Math.random() - 0.5) };
+                }
+            }
+        } catch (e) {
+            // Fallback to built-in math questions if stored JSON is invalid
+        }
     }
+
+    let a = Math.floor(Math.random() * 20) + 1;
+    let b = Math.floor(Math.random() * 20) + 1;
+    let correct, text;
+    if (Math.random() > 0.5) {
+        correct = a + b;
+        text = `${a} + ${b}`;
+    } else {
+        if (a < b) [a, b] = [b, a];
+        correct = a - b;
+        text = `${a} - ${b}`;
+    }
+    const opts = new Set([correct]);
+    while (opts.size < 4) {
+        opts.add(correct + (Math.floor(Math.random() * 10) - 5));
+    }
+    return { text, correct, options: Array.from(opts).sort(() => Math.random() - 0.5) };
 }
 
 // --- ТАЙМЕРЫ ---
@@ -54,38 +94,75 @@ function stopTimer() {
 const app = {
     mode: 'pve',
 
-    saveSettings() {
-        if(document.getElementById('mode-select')) {
-            localStorage.setItem('gameMode', document.getElementById('mode-select').value);
-            localStorage.setItem('gameLang', document.getElementById('lang-select') ? document.getElementById('lang-select').value : 'ru');
-            localStorage.setItem('gameDiff', document.getElementById('difficulty-select').value);
-            if(document.getElementById('players-select')) {
-                localStorage.setItem('gamePlayers', document.getElementById('players-select').value);
+    _getSelects() {
+        return {
+            modeEl: document.getElementById('select-param-1') || document.getElementById('mode-select'),
+            playersEl: document.getElementById('select-param-2') || document.getElementById('players-select'),
+            diffEl: document.getElementById('select-param-3') || document.getElementById('difficulty-select'),
+            playersWrap: document.getElementById('group-param-2') || document.getElementById('wrap-players'),
+            diffWrap: document.getElementById('group-param-3') || document.getElementById('wrap-difficulty'),
+            langEl: document.getElementById('lang-select')
+        };
+    },
+
+    initSettings() {
+        const { modeEl, playersEl, diffEl } = this._getSelects();
+        if (modeEl && modeEl.id === 'select-param-1') {
+            modeEl.innerHTML = `
+                <option value="pve" data-i18n="optPve">игрок vs ИИ</option>
+                <option value="pvp" data-i18n="optPvp">игрок vs игрок</option>
+            `;
+        }
+        if (playersEl && playersEl.id === 'select-param-2') {
+            playersEl.innerHTML = `
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            `;
+        }
+        [modeEl, playersEl, diffEl].forEach(el => {
+            if (el && !el.dataset.boundChange) {
+                el.addEventListener('change', () => this.saveSettings());
+                el.dataset.boundChange = '1';
             }
+        });
+        if (typeof window.setLanguage === 'function') {
+            window.setLanguage(localStorage.getItem('siteLanguage') || 'ru');
+        }
+        this.updateInterface();
+    },
+
+    saveSettings() {
+        const { modeEl, playersEl, diffEl, langEl } = this._getSelects();
+        if (modeEl) {
+            localStorage.setItem('gameMode', modeEl.value);
+            if (langEl) localStorage.setItem('gameLang', langEl.value);
+            if (diffEl) localStorage.setItem('gameDiff', diffEl.value);
+            if (playersEl) localStorage.setItem('gamePlayers', playersEl.value);
             this.updateInterface();
         }
     },
 
     loadSettings() {
         this.mode = localStorage.getItem('gameMode') || 'pve';
-        if(document.getElementById('mode-select')) {
-            document.getElementById('mode-select').value = this.mode;
-            if(document.getElementById('lang-select')) document.getElementById('lang-select').value = localStorage.getItem('gameLang') || 'ru';
-            document.getElementById('difficulty-select').value = localStorage.getItem('gameDiff') || 'medium';
-            if(document.getElementById('players-select')) document.getElementById('players-select').value = localStorage.getItem('gamePlayers') || '2';
+        const { modeEl, playersEl, diffEl, langEl } = this._getSelects();
+        if (modeEl) {
+            modeEl.value = this.mode;
+            if (langEl) langEl.value = getAppLang();
+            if (diffEl) diffEl.value = localStorage.getItem('gameDiff') || 'medium';
+            if (playersEl) playersEl.value = localStorage.getItem('gamePlayers') || '2';
         }
     },
 
     updateInterface() {
         this.loadSettings();
-        const lang = localStorage.getItem('gameLang') || 'ru';
+        const lang = getAppLang();
         const t = UI[lang];
         const isPve = this.mode === 'pve';
 
-        // --- УМНАЯ СМЕНА ЗАГОЛОВКА И ВИДЕО ДЛЯ MENU.HTML ---
         const urlParams = new URLSearchParams(window.location.search);
-        const gameType = urlParams.get('game') || 'arkan'; 
-        
+        const gameType = urlParams.get('game') || 'arkan';
+
         const navTitleEl = document.getElementById('top-nav-title');
         if (navTitleEl) {
             const topTitles = { 'arkan': 'ARQAN TARTYS', 'baige': 'BÁIGE', 'asyk': 'ASYQ ATU', 'kyzquu': 'QYZ QUU' };
@@ -94,21 +171,25 @@ const app = {
 
         const bgVideo = document.getElementById('menu-bg-video');
         if (bgVideo) {
-            const videos = { 
-                'arkan': 'arkan_bg.mp4', 
-                'baige': 'baige_bg.mp4', 
-                'asyk': 'asyk_bg.mp4', 
-                'kyzquu': 'kyzquu_bg.mp4' 
+            const videos = {
+                'arkan': 'arkan_bg.mp4',
+                'baige': 'baige_bg.mp4',
+                'asyk': 'asyk_bg.mp4',
+                'kyzquu': 'kyzquu_bg.mp4'
             };
             const targetVideo = videos[gameType];
-            if(targetVideo && !bgVideo.src.includes(targetVideo)) {
+            if (targetVideo && !bgVideo.src.includes(targetVideo)) {
                 bgVideo.src = targetVideo;
             }
         }
-        // --------------------------------------------------
 
-        setDisplay('wrap-difficulty', isPve ? 'block' : 'none');
-        setDisplay('wrap-players', (isPve || gameType !== 'baige') ? 'none' : 'block');
+        const { playersWrap, diffWrap } = this._getSelects();
+        if (diffWrap && gameType !== 'dombra') {
+            diffWrap.style.display = isPve ? 'flex' : 'none';
+        }
+        if (playersWrap && gameType !== 'dombra') {
+            playersWrap.style.display = (isPve || gameType !== 'baige') ? 'none' : 'flex';
+        }
 
         let p2Name = isPve ? t.bot : t.p + ' 2';
         setTxt('at-team-a', t.p + ' 1'); setTxt('at-team-b', p2Name);
@@ -119,6 +200,12 @@ const app = {
         setDisplay('at-ai-status', isPve ? 'flex' : 'none'); setDisplay('at-p2-controls', isPve ? 'none' : 'flex');
         setDisplay('as-ai-status', isPve ? 'flex' : 'none'); setDisplay('as-p2-controls', isPve ? 'none' : 'block');
         setDisplay('kq-ai-status', isPve ? 'flex' : 'none'); setDisplay('kq-p2-controls', isPve ? 'none' : 'flex');
+    },
+
+    startGame(type) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameType = type || urlParams.get('game') || 'arkan';
+        window.location.href = `${gameType}.html`;
     },
 
     goHome() {
@@ -136,6 +223,7 @@ const app = {
         location.reload();
     }
 };
+window.app = app;
 
 // --- ФУНКЦИИ ГЕНЕРАТОРА (КОПИРОВАНИЕ И ЗАПУСК) ---
 function copyPrompt() {
@@ -202,11 +290,11 @@ const arkanGame = {
         this.updateVisuals(); if(this.active) this.nextQ(team);
     },
     updateVisuals() {
-        const lang = localStorage.getItem('gameLang') || 'ru';
+        const lang = getAppLang();
         let visualScore = Math.max(-5, Math.min(5, this.score));
         document.getElementById('rope-marker').style.left = (50 + (visualScore * 8)) + '%';
-        if(this.score <= -5) { this.active = false; setTimeout(() => app.showWin(UI[lang].p + " 1" + UI[lang].win), 800); } 
-        else if(this.score >= 5) { this.active = false; setTimeout(() => app.showWin((app.mode==='pve' ? UI[lang].bot : UI[lang].p + " 2") + UI[lang].win), 800); }
+        if(this.score <= -5) { this.active = false; stopTimer(); setTimeout(() => app.showWin(UI[lang].p + " 1" + UI[lang].win), 800); } 
+        else if(this.score >= 5) { this.active = false; stopTimer(); setTimeout(() => app.showWin((app.mode==='pve' ? UI[lang].bot : UI[lang].p + " 2") + UI[lang].win), 800); }
     }
 };
 
@@ -219,7 +307,7 @@ const baigeGame = {
         const trackDiv = document.getElementById('race-track'); trackDiv.innerHTML = '<div class="finish-line"></div>';
         const controlsDiv = document.getElementById('baige-controls'); controlsDiv.innerHTML = '';
         this.players = [];
-        const lang = localStorage.getItem('gameLang') || 'ru';
+        const lang = getAppLang();
         const laneHeightPercent = (100 / count).toFixed(2) + '%';
         let horseTop = count === 2 ? '10px' : (count === 3 ? '0px' : '-5px'); 
         let horseSize = count === 2 ? '100px' : (count === 3 ? '80px' : '60px');
@@ -234,7 +322,7 @@ const baigeGame = {
             const pName = (app.mode === 'pve' && i === 2) ? UI[lang].bot : UI[lang].p + ' ' + i;
             const panel = document.createElement('div'); panel.className = `player-panel p${i}-color`;
             if (app.mode === 'pve' && i === 2) {
-                panel.innerHTML = `<div class="player-header">${pName}</div><div class="ai-status" style="display:flex; flex:1; font-size:1.1rem;">🤖 ИИ скачет...</div>`;
+                panel.innerHTML = `<div class="player-header">${pName}</div><div class="ai-status" style="display:flex; flex:1; font-size:1.1rem;">${UI[lang].aiRace}</div>`;
             } else {
                 panel.innerHTML = `<div class="player-header">${pName}</div>
                                    ${i===1 && app.mode==='pve' ? '<div class="timer-container" id="bg-timer-box"><div class="timer-bar" id="bg-timer"></div></div>' : ''}
@@ -265,7 +353,7 @@ const baigeGame = {
         const pIndex = id - 1; this.players[pIndex].progress -= 10;
         if(this.players[pIndex].progress < 5) this.players[pIndex].progress = 5;
         document.getElementById(`horse-${id}`).style.left = this.players[pIndex].progress + '%';
-        const lang = localStorage.getItem('gameLang') || 'ru';
+        const lang = getAppLang();
         if(this.players[pIndex].progress <= 5) {
             this.active = false; const pName = (app.mode === 'pve' && id === 2) ? UI[lang].bot : UI[lang].p + ' ' + id;
             app.showWin(pName + UI[lang].win);
@@ -289,7 +377,7 @@ const asykGame = {
         this.nextQ(1); if(app.mode === 'pvp') this.nextQ(2);
     },
     updateStats(id) {
-        const lang = localStorage.getItem('gameLang') || 'ru';
+        const lang = getAppLang();
         setTxt(`as-hand-${id}`, UI[lang].hand + (id===1?this.p1.ammo:this.p2.ammo)); setTxt(`as-score-${id}`, UI[lang].hit + (id===1?this.p1.score:this.p2.score));
     },
     nextQ(id) {
@@ -316,7 +404,7 @@ const asykGame = {
         if(!this.active) return;
         let isEnd = (app.mode === 'pve' && this.p1.ammo <= 0) || (app.mode === 'pvp' && this.p1.ammo <= 0 && this.p2.ammo <= 0);
         if (isEnd) {
-            this.active = false; stopTimer(); const lang = localStorage.getItem('gameLang') || 'ru';
+            this.active = false; stopTimer(); const lang = getAppLang();
             let text = this.p1.score > this.p2.score ? UI[lang].p + " 1" + UI[lang].win : (this.p2.score > this.p1.score ? (app.mode==='pve'?UI[lang].bot:UI[lang].p + " 2") + UI[lang].win : UI[lang].draw);
             app.showWin(text);
         } else {
@@ -325,32 +413,214 @@ const asykGame = {
     }
 };
 
-// --- ЛОГИКА ҚЫЗ ҚУУ ---
+// --- ЛОГИКА ҚЫЗ ҚУУ (Погоня по разрыву с плавной интерполяцией и границами) ---
 const kyzquuGame = {
-    boyPos: 5, girlPos: 30, active: false,
-    start() {
-        this.boyPos = 5; this.girlPos = 30; this.active = true; document.getElementById('modal').classList.remove('active');
-        this.updateVisuals(); this.nextQ('a'); if(app.mode === 'pvp') this.nextQ('b');
+    gap: 1,
+    maxGap: 2,
+    active: false,
+    boyX: null,
+    girlX: null,
+    boyDash: 0,
+    girlDash: 0,
+    rafId: null,
+    lastFrameTs: 0,
+
+    _clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
     },
+
+    _getLayoutMetrics() {
+        const arena = document.getElementById('kyzquu-arena') || document.querySelector('.kyzquu-arena');
+        const boyEl = document.getElementById('kq-boy');
+        const girlEl = document.getElementById('kq-girl');
+        if (!arena || !boyEl || !girlEl) return null;
+
+        const pad = 12;
+        const arenaW = arena.clientWidth || 400;
+        const arenaH = arena.clientHeight || 300;
+        const boyW = boyEl.offsetWidth || 110;
+        const boyH = boyEl.offsetHeight || 85;
+        const girlW = girlEl.offsetWidth || 98;
+        const girlH = girlEl.offsetHeight || 75;
+
+        const boyMinX = pad;
+        const boyMaxX = Math.max(pad, arenaW - boyW - pad);
+        const girlMinX = pad;
+        const girlMaxX = Math.max(pad, arenaW - girlW - pad);
+
+        const boyY = this._clamp(arenaH * 0.72, pad, Math.max(pad, arenaH - boyH - pad));
+        const girlY = this._clamp(arenaH * 0.56, pad, Math.max(pad, arenaH - girlH - pad));
+
+        const t = this._clamp(this.gap / (this.maxGap + 1), 0, 1);
+        const boyRatio = 0.52 * (1 - t) + 0.04 * t;
+        const girlRatio = 0.56 * (1 - t) + 0.96 * t;
+
+        const maxDashPx = Math.min(28, arenaW * 0.06);
+        const boyDashPx = Math.sin(this.boyDash * Math.PI) * maxDashPx;
+        const girlDashPx = Math.sin(this.girlDash * Math.PI) * maxDashPx;
+
+        const boyTargetX = this._clamp(boyMinX + (boyMaxX - boyMinX) * boyRatio + boyDashPx, boyMinX, boyMaxX);
+        const girlTargetX = this._clamp(girlMinX + (girlMaxX - girlMinX) * girlRatio + girlDashPx, girlMinX, girlMaxX);
+
+        return {
+            boyEl, girlEl,
+            boyMinX, boyMaxX, boyY, boyTargetX,
+            girlMinX, girlMaxX, girlY, girlTargetX
+        };
+    },
+
+    _applyTransforms(m) {
+        const bx = this._clamp(this.boyX, m.boyMinX, m.boyMaxX);
+        const gx = this._clamp(this.girlX, m.girlMinX, m.girlMaxX);
+        this.boyX = bx;
+        this.girlX = gx;
+        m.boyEl.style.transform = `translate3d(${bx.toFixed(2)}px, ${m.boyY.toFixed(2)}px, 0)`;
+        m.girlEl.style.transform = `translate3d(${gx.toFixed(2)}px, ${m.girlY.toFixed(2)}px, 0)`;
+    },
+
+    _startLoop() {
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.lastFrameTs = performance.now();
+        const step = (now) => {
+            const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTs) / 1000));
+            this.lastFrameTs = now;
+
+            if (this.boyDash > 0.005) this.boyDash *= Math.pow(0.015, dt);
+            else this.boyDash = 0;
+
+            if (this.girlDash > 0.005) this.girlDash *= Math.pow(0.015, dt);
+            else this.girlDash = 0;
+
+            const m = this._getLayoutMetrics();
+            if (m) {
+                if (this.boyX === null) this.boyX = m.boyTargetX;
+                if (this.girlX === null) this.girlX = m.girlTargetX;
+
+                const alpha = 1 - Math.pow(0.0012, dt);
+                this.boyX += (m.boyTargetX - this.boyX) * alpha;
+                this.girlX += (m.girlTargetX - this.girlX) * alpha;
+                this._applyTransforms(m);
+            }
+
+            const settled = m &&
+                Math.abs(this.boyX - m.boyTargetX) < 0.25 &&
+                Math.abs(this.girlX - m.girlTargetX) < 0.25 &&
+                this.boyDash === 0 &&
+                this.girlDash === 0;
+
+            if (this.active || !settled) {
+                this.rafId = requestAnimationFrame(step);
+            } else {
+                this.rafId = null;
+            }
+        };
+        this.rafId = requestAnimationFrame(step);
+    },
+
+    start() {
+        this.gap = 1;
+        this.active = true;
+        this.boyDash = 0;
+        this.girlDash = 0;
+        this.boyX = null;
+        this.girlX = null;
+        document.getElementById('modal').classList.remove('active');
+
+        const m = this._getLayoutMetrics();
+        if (m) {
+            this.boyX = m.boyTargetX;
+            this.girlX = m.girlTargetX;
+            this._applyTransforms(m);
+        }
+
+        if (!this._boundResize) {
+            this._boundResize = true;
+            const clampNow = () => {
+                const metrics = this._getLayoutMetrics();
+                if (metrics) {
+                    if (this.boyX === null) this.boyX = metrics.boyTargetX;
+                    if (this.girlX === null) this.girlX = metrics.girlTargetX;
+                    this._applyTransforms(metrics);
+                }
+            };
+            window.addEventListener('resize', clampNow);
+            ['kq-boy', 'kq-girl'].forEach(id => {
+                const img = document.getElementById(id);
+                if (img) img.addEventListener('load', clampNow);
+            });
+        }
+
+        this.updateVisuals();
+        this._startLoop();
+        this.nextQ('a');
+        if (app.mode === 'pvp') this.nextQ('b');
+    },
+
     nextQ(team) {
         if (!this.active) return;
-        const data = generateQuestionData(); setTxt(`kq-q-${team}`, data.text);
+        const data = generateQuestionData();
+        setTxt(`kq-q-${team}`, data.text);
         const div = document.getElementById(`kq-opt-${team}`);
-        if(div) { div.innerHTML = ''; data.options.forEach(opt => { let b = document.createElement('button'); b.className = 'arkan-btn'; b.innerText = opt; b.onclick = () => this.check(team, opt, data.correct, b); div.appendChild(b); }); }
-        if(app.mode === 'pve' && team === 'a') startPveTimer('kq-timer', () => { this.girlPos += 12; this.updateVisuals(); if(this.active) this.nextQ('a'); });
+        if (div) {
+            div.innerHTML = '';
+            data.options.forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'arkan-btn';
+                b.innerText = opt;
+                b.onclick = () => this.check(team, opt, data.correct, b);
+                div.appendChild(b);
+            });
+        }
+        if (app.mode === 'pve' && team === 'a') {
+            startPveTimer('kq-timer', () => {
+                if (!this.active) return;
+                this.gap += 1;
+                this.girlDash = 1;
+                this.updateVisuals();
+                if (this.active) this.nextQ('a');
+            });
+        }
     },
+
     check(team, val, corr, btn) {
-        if(!this.active) return;
-        if(val == corr) { playSnd('correct'); if (team === 'a') this.boyPos += 15; else this.girlPos += 12; } 
-        else { playSnd('wrong'); btn.style.background = '#555'; setTimeout(()=> btn.style.background='', 300); if (app.mode === 'pve' && team === 'a') this.girlPos += 12; }
-        this.updateVisuals(); if(this.active) this.nextQ(team);
+        if (!this.active) return;
+        if (val == corr) {
+            playSnd('correct');
+            if (team === 'a') {
+                this.gap = Math.max(0, this.gap - 1);
+                this.boyDash = 1;
+            } else {
+                this.gap += 1;
+                this.girlDash = 1;
+            }
+        } else {
+            playSnd('wrong');
+            btn.style.background = '#555';
+            setTimeout(() => { btn.style.background = ''; }, 300);
+            if (app.mode === 'pve' && team === 'a') {
+                this.gap += 1;
+                this.girlDash = 1;
+            }
+        }
+        this.updateVisuals();
+        if (this.active) this.nextQ(team);
     },
+
     updateVisuals() {
-        const boyEl = document.getElementById('kq-boy'), girlEl = document.getElementById('kq-girl');
-        if (boyEl) boyEl.style.left = this.boyPos + '%'; if (girlEl) girlEl.style.left = this.girlPos + '%';
-        const lang = localStorage.getItem('gameLang') || 'ru';
-        if (this.boyPos + 10 >= this.girlPos) { this.active = false; setTimeout(() => app.showWin(UI[lang].p + " 1 (Жігіт)" + UI[lang].win), 500); } 
-        else if (this.girlPos >= 85) { this.active = false; const pName = app.mode === 'pve' ? UI[lang].bot : UI[lang].p + " 2 (Қыз)"; setTimeout(() => app.showWin(pName + UI[lang].win), 500); }
+        const lang = getAppLang();
+        setTxt('kq-gap-badge', `${UI[lang].kqGap}${this.gap}`);
+        if (!this.rafId) this._startLoop();
+
+        if (this.gap <= 0) {
+            this.active = false;
+            stopTimer();
+            setTimeout(() => app.showWin(UI[lang].p + " 1 (Жігіт)" + UI[lang].win + UI[lang].kqCaught), 450);
+        } else if (this.gap > this.maxGap) {
+            this.active = false;
+            stopTimer();
+            const pName = app.mode === 'pve' ? UI[lang].bot : UI[lang].p + " 2 (Қыз)";
+            setTimeout(() => app.showWin(pName + UI[lang].win + UI[lang].kqEscaped), 450);
+        }
     }
 };
 
