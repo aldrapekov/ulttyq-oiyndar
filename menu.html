@@ -152,14 +152,16 @@
         const urlParams = new URLSearchParams(window.location.search);
         const currentGame = urlParams.get('game') || 'arkan';
 
-        // Настраиваем интерфейс под конкретную игру при загрузке
-        window.onload = () => {
+        // Настраиваем интерфейс под конкретную игру при загрузке DOM (не дожидаясь загрузки видео)
+        document.addEventListener('DOMContentLoaded', () => {
             const savedLang = localStorage.getItem('siteLanguage') || 'ru';
-            setLanguage(savedLang);
 
             // Если открыта домбра, перестраиваем селекторы под её параметры
             if (currentGame === 'dombra') {
-                document.getElementById('label-param-1').innerText = "КҮЙ / КЮЙ";
+                setLanguage(savedLang);
+                const lbl1 = document.getElementById('label-param-1');
+                lbl1.removeAttribute('data-i18n');
+                lbl1.innerText = "КҮЙ / КЮЙ";
                 const sel1 = document.getElementById('select-param-1');
                 sel1.innerHTML = `
                     <option value="adai.mp3">Құрманғазы - Адай</option>
@@ -167,14 +169,20 @@
                     <option value="erke.mp3">Ә. Желдібаев - Ерке сылқым</option>
                     <option value="saryarka.mp3">Құрманғазы - Сарыарқа</option>
                 `;
+                const savedKui = localStorage.getItem('dombra_kui');
+                if (savedKui) sel1.value = savedKui;
 
-                document.getElementById('label-param-2').innerText = "ЖЕҢІС СЕРИЯСЫ / СТРИК";
+                const lbl2 = document.getElementById('label-param-2');
+                lbl2.removeAttribute('data-i18n');
+                lbl2.innerText = "ЖЕҢІС СЕРИЯСЫ / СТРИК";
                 const sel2 = document.getElementById('select-param-2');
                 sel2.innerHTML = `
                     <option value="5">5 ответов</option>
                     <option value="7" selected>7 ответов (стандарт)</option>
                     <option value="10">10 ответов (сложно)</option>
                 `;
+                const savedStreak = localStorage.getItem('dombra_streak');
+                if (savedStreak) sel2.value = savedStreak;
 
                 // Таймер для домбры не нужен, скрываем третий блок
                 document.getElementById('group-param-3').style.display = 'none';
@@ -183,8 +191,9 @@
                 if (window.app && typeof app.initSettings === 'function') {
                     app.initSettings();
                 }
+                setLanguage(savedLang);
             }
-        };
+        });
 
         // Функция смены языка
         function setLanguage(lang) {
@@ -201,6 +210,7 @@
                 }
             });
             localStorage.setItem('siteLanguage', lang);
+            localStorage.setItem('gameLang', lang);
         }
 
         function toggleSidebar() {
@@ -210,9 +220,21 @@
 
         // Кнопка сохранения и перехода в игру
         function launchGame() {
-            const jsonResult = document.getElementById('ai-json-result').value.trim();
-            if (jsonResult) {
-                localStorage.setItem('custom_questions', jsonResult);
+            let rawText = document.getElementById('ai-json-result').value.trim();
+            if (rawText) {
+                try {
+                    rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+                    const questions = JSON.parse(rawText);
+                    if (!Array.isArray(questions) || questions.length === 0) {
+                        throw new Error('Empty questions array');
+                    }
+                    const serialized = JSON.stringify(questions);
+                    localStorage.setItem('myCustomQuestions', serialized);
+                    localStorage.setItem('custom_questions', serialized);
+                } catch (error) {
+                    alert("Ошибка чтения JSON! Убедитесь, что скопировали код без лишнего текста.");
+                    return;
+                }
             }
 
             if (currentGame === 'dombra') {
@@ -230,7 +252,7 @@
                     app.saveSettings();
                 }
                 if (window.app && typeof app.startGame === 'function') {
-                    app.startGame();
+                    app.startGame(currentGame);
                 } else {
                     window.location.href = currentGame + '.html';
                 }
