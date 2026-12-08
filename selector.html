@@ -164,6 +164,21 @@
         document.getElementById('dark-overlay').classList.toggle('active');
     }
 
+    // Параметры камеры и детектора (можно подкрутить под конкретный кабинет)
+    const CAMERA_CONFIG = {
+        idealWidth: 1280,
+        idealHeight: 720,
+        facingMode: 'environment'
+    };
+
+    const DETECTOR_CONFIG = {
+        inputSize: 608,        // Размер входа нейросети (кратно 32: 320, 416, 512, 608) — выше = лучше видит дальние лица
+        scoreThreshold: 0.28,  // Порог уверенности (0.15 - 0.6) — ниже = ловит больше дальних лиц
+        minFaceSizePx: 18,     // Мин. размер лица в пикселях видео (отсекает мелкий шум)
+        detectIntervalMs: 120, // Частота обновления рамок (мс)
+        pickDelayMs: 5000      // Задержка перед случайным выбором (мс)
+    };
+
     const randomPicker = {
         video: document.getElementById('video-element'),
         canvas: document.getElementById('overlay-canvas'),
@@ -176,7 +191,23 @@
         
         isDetecting: false,
         detectionLoop: null,
+        pickTimeout: null,
+        lastDetections: [],
         modelsLoaded: false,
+
+        getDetectorOptions() {
+            return new faceapi.TinyFaceDetectorOptions({
+                inputSize: DETECTOR_CONFIG.inputSize,
+                scoreThreshold: DETECTOR_CONFIG.scoreThreshold
+            });
+        },
+
+        filterDetections(detections) {
+            return detections.filter(det =>
+                det.box.width >= DETECTOR_CONFIG.minFaceSizePx &&
+                det.box.height >= DETECTOR_CONFIG.minFaceSizePx
+            );
+        },
 
         async init() {
             if (this.modelsLoaded) {
@@ -188,8 +219,12 @@
             this.status.innerText = translations[currentLang].statusLoading;
 
             try {
-                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/'; 
-                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                try {
+                    await faceapi.nets.tinyFaceDetector.loadFromUri('./models');
+                } catch (localErr) {
+                    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+                    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                }
                 
                 this.modelsLoaded = true;
                 this.status.innerText = "";
@@ -203,9 +238,18 @@
 
         async startCamera() {
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: "environment" } 
-                });
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: { ideal: CAMERA_CONFIG.facingMode },
+                            width: { ideal: CAMERA_CONFIG.idealWidth },
+                            height: { ideal: CAMERA_CONFIG.idealHeight }
+                        }
+                    });
+                } catch (constraintErr) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                }
                 this.video.srcObject = stream;
                 
                 this.mainMenu.style.display = 'none';
@@ -227,26 +271,40 @@
 
         startDetection() {
             this.isDetecting = true;
+            this.lastDetections = [];
+            clearInterval(this.detectionLoop);
+            clearTimeout(this.pickTimeout);
+
             const displaySize = { width: this.video.videoWidth, height: this.video.videoHeight };
+            const detectorOptions = this.getDetectorOptions();
             
-            setTimeout(() => this.pickRandomStudent(), 5000);
+            this.pickTimeout = setTimeout(() => this.pickRandomStudent(), DETECTOR_CONFIG.pickDelayMs);
 
             this.detectionLoop = setInterval(async () => {
-                if (!this.isDetecting) return;
+                if (!this.isDetecting || this.video.readyState < 2) return;
 
-                const detections = await faceapi.detectAllFaces(this.video, new faceapi.TinyFaceDetectorOptions());
+                const rawDetections = await faceapi.detectAllFaces(this.video, detectorOptions);
+                const detections = this.filterDetections(rawDetections);
+                if (detections.length > 0) {
+                    this.lastDetections = detections;
+                }
                 const resizedDetections = faceapi.resizeResults(detections, displaySize);
                 
                 this.canvas.getContext('2d').clearRect(0, 0, this.canvas.width, this.canvas.height);
                 faceapi.draw.drawDetections(this.canvas, resizedDetections);
-            }, 100); 
+            }, DETECTOR_CONFIG.detectIntervalMs);
         },
 
         async pickRandomStudent() {
             this.isDetecting = false;
             clearInterval(this.detectionLoop);
+            clearTimeout(this.pickTimeout);
 
-            const detections = await faceapi.detectAllFaces(this.video, new faceapi.TinyFaceDetectorOptions());
+            const rawDetections = await faceapi.detectAllFaces(this.video, this.getDetectorOptions());
+            let detections = this.filterDetections(rawDetections);
+            if (detections.length === 0 && this.lastDetections.length > 0) {
+                detections = this.lastDetections;
+            }
             
             if (detections.length === 0) {
                 alert(translations[currentLang].errNoFace);
@@ -283,10 +341,10 @@
             const tempCanvas = document.createElement('canvas');
             const ctx = tempCanvas.getContext('2d');
             
-            const cropWidth = faceData.box.width * 1.8;
-            const cropHeight = faceData.box.height * 1.8;
-            const cropX = faceData.box.x - (cropWidth - faceData.box.width) / 2;
-            const cropY = faceData.box.y - (cropHeight - faceData.box.height) / 2;
+            const cropWidth = Math.min(this.video.videoWidth, faceData.box.width * 1.8);
+            const cropHeight = Math.min(this.video.videoHeight, faceData.box.height * 1.8);
+            const cropX = Math.max(0, Math.min(this.video.videoWidth - cropWidth, faceData.box.x - (cropWidth - faceData.box.width) / 2));
+            const cropY = Math.max(0, Math.min(this.video.videoHeight - cropHeight, faceData.box.y - (cropHeight - faceData.box.height) / 2));
 
             tempCanvas.width = cropWidth;
             tempCanvas.height = cropHeight;
@@ -312,6 +370,9 @@
         },
 
         stopCamera() {
+            clearInterval(this.detectionLoop);
+            clearTimeout(this.pickTimeout);
+            this.isDetecting = false;
             if (this.video.srcObject) {
                 this.video.srcObject.getTracks().forEach(track => track.stop());
                 this.video.srcObject = null;
