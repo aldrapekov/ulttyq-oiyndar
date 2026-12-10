@@ -19,33 +19,48 @@
         <button class="home-btn" onclick="app.goHome()">🏠 Меню</button>
         
         <div class="asyk-layout">
-            <div class="asyk-player-zone p1-color">
-                <h2 id="as-name-1">Игрок 1</h2>
-                <div class="asyk-stats">
-                    <span id="as-hand-1">В руке: 10</span>
-                    <span id="as-score-1">Сбито: 0</span>
+            <div class="asyk-arena">
+                <div class="asyk-zoom-controls" aria-label="Масштаб сцены">
+                    <button type="button" class="asyk-zoom-btn" id="as-zoom-out" onclick="window.Scenes25D && Scenes25D.AsykScene.zoomOut()" title="Отдалить">−</button>
+                    <button type="button" class="asyk-zoom-btn asyk-zoom-reset" id="as-zoom-reset" onclick="window.Scenes25D && Scenes25D.AsykScene.resetZoom()" title="Сбросить масштаб">100%</button>
+                    <button type="button" class="asyk-zoom-btn" id="as-zoom-in" onclick="window.Scenes25D && Scenes25D.AsykScene.zoomIn()" title="Приблизить">+</button>
                 </div>
-                <div class="asyk-field" id="as-field-1"></div>
-                <div class="asyk-controls">
-                    <div class="timer-container" id="as-timer-box"><div class="timer-bar" id="as-timer"></div></div>
-                    <div class="asyk-q-box" id="as-q-1">?</div>
-                    <div class="asyk-options" id="as-opt-1"></div>
-                </div>
+                <div id="asyk-arena-3d" style="width: 100%; height: 100%; position: relative;"></div>
             </div>
-            
-            <div class="asyk-player-zone p2-color">
-                <h2 id="as-name-2">Игрок 2</h2>
-                <div class="asyk-stats">
-                    <span id="as-hand-2">В руке: 10</span>
-                    <span id="as-score-2">Сбито: 0</span>
+
+            <div class="qa-bottom-row">
+                <div class="asyk-player-zone p1-color">
+                    <div class="asyk-header-bar">
+                        <h2 id="as-name-1">Игрок 1</h2>
+                        <div class="asyk-stats">
+                            <span id="as-hand-1">В руке: 10</span>
+                            <span id="as-score-1">Сбито: 0</span>
+                        </div>
+                    </div>
+                    <div class="asyk-controls">
+                        <div class="timer-container" id="as-timer-box"><div class="timer-bar" id="as-timer"></div></div>
+                        <div class="asyk-q-box" id="as-q-1">?</div>
+                        <div class="asyk-options" id="as-opt-1"></div>
+                    </div>
                 </div>
-                <div class="asyk-field" id="as-field-2"></div>
                 
-                <div class="ai-status" id="as-ai-status">🤖 ИИ целится...</div>
-                
-                <div class="asyk-controls" id="as-p2-controls">
-                    <div class="asyk-q-box" id="as-q-2">?</div>
-                    <div class="asyk-options" id="as-opt-2"></div>
+                <div class="asyk-player-zone p2-color">
+                    <div class="asyk-header-bar">
+                        <h2 id="as-name-2">Игрок 2</h2>
+                        <div class="asyk-stats">
+                            <span id="as-hand-2">В руке: 10</span>
+                            <span id="as-score-2">Сбито: 0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-status" id="as-ai-status">🤖 ИИ целится...</div>
+                    
+                    <div class="asyk-p2-wrap" id="as-p2-controls">
+                        <div class="asyk-controls">
+                            <div class="asyk-q-box" id="as-q-2">?</div>
+                            <div class="asyk-options" id="as-opt-2"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -59,6 +74,8 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

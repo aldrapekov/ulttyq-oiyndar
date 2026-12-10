@@ -10,7 +10,7 @@
 
     <header class="top-navbar">
         <button class="nav-btn" onclick="toggleSidebar()">☰</button>
-        <div class="nav-title" data-i18n="navTitle">Úly Dala Oıyndary</div>
+        <div class="nav-title">Úly Dala Oiyndary</div>
         
         <!-- Новый переключатель языков -->
         <div class="main-lang-switcher">
@@ -40,6 +40,7 @@
             <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық Ату</a>
             <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
             <a class="sidebar-item" href="menu.html?game=dombra" data-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
         </div>
 
         <!-- КЛИКАБЕЛЬНАЯ КАТЕГОРИЯ ИНСТРУМЕНТОВ -->
@@ -54,23 +55,21 @@
             <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
         </div>
     </nav>
-    <video class="video-bg" id="bg-video" autoplay loop muted playsinline>
-        <source src="intro_bg.mp4" type="video/mp4">
-    </video>
+    <div class="video-bg" id="steppe-bg-canvas"></div>
 
     <div class="content-overlay">
-        <div class="placeholder-text" data-i18n="centerText">
+        <button type="button" class="placeholder-text" onclick="toggleSidebar()" data-i18n="centerText">
             Выберите игру в меню слева
-        </div>
+        </button>
     </div>
 
-    <button class="mute-btn" onclick="toggleMute()">🔇</button>
-
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
     <script>
         // --- СЛОВАРЬ ПЕРЕВОДОВ ---
         const translations = {
             ru: {
-                navTitle: "Úly Dala Oıyndary",
+                navTitle: "Úly Dala Oiyndary",
                 menuHome: "🏠 Главная",
                 catGames: "Игры",
                 gameArkan: "➰ Арқан Тартыс (Перетягивание каната)",
@@ -78,13 +77,14 @@
                 gameAsyk: "🦴 Асық Ату",
                 gameKyzquu: "🏇 Қыз қуу (Догони девушку)",
                 gameDombra: "🪕 Домбырашы (Одиночная)",
+                gameYurt: "⛺ Киіз үй (Сборка юрты)",
                 catTools: "Инструменты",
                 toolRandom: "📷 Случайный ученик",
                 toolTraining: "🎯 Тренинг",
                 centerText: "Выберите игру в меню слева"
             },
             kk: {
-                navTitle: "Ұлы Дала Ойындары",
+                navTitle: "Úly Dala Oiyndary",
                 menuHome: "🏠 Басты бет",
                 catGames: "Ұлттық ойындар",
                 gameArkan: "➰ Арқан Тартыс",
@@ -92,13 +92,14 @@
                 gameAsyk: "🦴 Асық Ату",
                 gameKyzquu: "🏇 Қыз қуу",
                 gameDombra: "🪕 Домбырашы (Жеке)",
+                gameYurt: "⛺ Киіз үй (Құрастыру)",
                 catTools: "Құралдар",
                 toolRandom: "📷 Кездейсоқ оқушы",
                 toolTraining: "🎯 Тренинг",
                 centerText: "Сол жақтағы мәзірден ойынды таңдаңыз"
             },
             en: {
-                navTitle: "Games of the Great Steppe",
+                navTitle: "Úly Dala Oiyndary",
                 menuHome: "🏠 Home",
                 catGames: "National Games",
                 gameArkan: "➰ Arkan Tartys (Tug of War)",
@@ -106,6 +107,7 @@
                 gameAsyk: "🦴 Asyk Atu",
                 gameKyzquu: "🏇 Kyz Quu (Catch the Girl)",
                 gameDombra: "🪕 Dómbyrashy (Solo)",
+                gameYurt: "⛺ Kiiz Ui (Build a Yurt)",
                 catTools: "Tools",
                 toolRandom: "📷 Random Student",
                 toolTraining: "🎯 Training",
@@ -129,17 +131,12 @@
         window.onload = () => {
             const savedLang = localStorage.getItem('siteLanguage') || 'ru'; // По умолчанию русский
             setLanguage(savedLang);
+            if (window.Scenes25D && Scenes25D.SteppeBgScene) {
+                Scenes25D.SteppeBgScene.mount(document.getElementById('steppe-bg-canvas'));
+            }
         };
 
-        // --- ЛОГИКА МЕНЮ И ВИДЕО ---
-        function toggleMute() {
-            const video = document.getElementById('bg-video');
-            const btn = document.querySelector('.mute-btn');
-            if (video) {
-                video.muted = !video.muted;
-                btn.innerText = video.muted ? '🔇' : '🔊';
-            }
-        }
+        // --- ЛОГИКА МЕНЮ И 2.5D-СЦЕНЫ ---
 
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');

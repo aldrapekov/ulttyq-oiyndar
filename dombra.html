@@ -5,19 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Домбырашы | ÚLY DALA OIYNDARY</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Фикс для гарантированного отображения сетки ответов */
-        #dombra-opt {
-            display: grid !important;
-            grid-template-columns: 1fr 1fr !important;
-            gap: 12px !important;
-            width: 100% !important;
-        }
-    </style>
 </head>
 <body>
     <!-- АУДИО ФАЙЛЫ -->
-    <audio id="audio-dombra" loop></audio>
+    <audio id="audio-dombra" preload="none" loop></audio>
     <audio id="audio-wrong" src="wrong_note.mp3"></audio>
     <div id="spinning-pattern"></div>
     
@@ -56,6 +47,7 @@
             <a class="sidebar-item" href="menu.html?game=asyk">🦴 Асық Ату</a>
             <a class="sidebar-item" href="menu.html?game=kyzquu">🏇 Қыз қуу</a>
             <a class="sidebar-item" href="dombra.html" style="color: #00B1C1;">🪕 Домбырашы (Одиночная)</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;">⛺ Киіз үй (Сборка юрты)</a>
         </div>
         <div class="sidebar-category" style="margin-top: 10px;" onclick="toggleSubmenu('submenu-tools', 'arrow-tools')">
             <span>Құралдар / Инструменты</span><span class="category-arrow" id="arrow-tools">▼</span>
@@ -67,22 +59,21 @@
     </nav>
 
     <!-- ИГРОВОЙ ЭКРАН С УЧЕТОМ ОТСТУПА ПОД ШАПКУ -->
-    <div id="dombra-screen" class="screen" style="padding-top: 70px; box-sizing: border-box;">
+    <div id="dombra-screen" class="screen">
         
-        <div class="dombra-layout" style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 10px; padding: 10px; box-sizing: border-box;">
+        <div class="dombra-layout">
             
-            <!-- Верхняя зона: Видео игрока и полоса прогресса -->
-            <div class="dombra-media-zone" style="flex: 1.3; position: relative; width: 100%; background: #e8f5e9; border: 3px solid var(--gold); border-radius: 12px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
-                <div class="melody-progress-container" style="position: absolute; top: 15px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 500px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 8px; border: 2px solid white; overflow: hidden; z-index: 10;">
-                    <div class="melody-bar" id="melody-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--orange)); transition: width 0.4s;"></div>
+            <!-- Верхняя зона: 2.5D-сцена домбриста и полоса прогресса -->
+            <div class="dombra-media-zone">
+                <div class="melody-progress-container">
+                    <div class="melody-bar" id="melody-progress"></div>
                 </div>
-                <video id="bg-video" src="dombra_playing.mp4" loop muted playsinline style="width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0;"></video>
-                <img id="bg-angry" src="boy_angry_bg.jpeg" style="display: none; width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0;">
+                <div id="dombra-scene-3d" style="width: 100%; height: 100%;"></div>
             </div>
 
             <!-- Нижняя зона: Вопрос и сетка ответов -->
-            <div class="dombra-bottom-zone" id="controls-panel" style="flex: 1; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(4px); border: 3px solid var(--gold); border-radius: 12px; padding: 15px; box-sizing: border-box; justify-content: space-between;">
-                <div class="dombra-q-box" id="dombra-q" style="font-size: 1.15rem; font-weight: bold; text-align: center; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border: 1px solid #eee; margin-bottom: 10px; display: flex; align-items: center; justify-content: center;">Загрузка вопроса...</div>
+            <div class="dombra-bottom-zone p1-color" id="controls-panel">
+                <div class="dombra-q-box" id="dombra-q">Загрузка вопроса...</div>
                 <div id="dombra-opt"></div>
             </div>
 
@@ -99,6 +90,8 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
     <script>
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('active');
@@ -115,8 +108,6 @@
         let questions = [];
         let currentQIndex = 0;
 
-        const videoEl = document.getElementById('bg-video');
-        const angryImg = document.getElementById('bg-angry');
         const progressBar = document.getElementById('melody-progress');
         const audioDombra = document.getElementById('audio-dombra');
         const audioWrong = document.getElementById('audio-wrong');
@@ -156,10 +147,13 @@
                 questions = defaultQuestions;
             }
 
-            document.body.addEventListener('click', () => {
-                if (audioDombra.paused && streak < targetStreak) audioDombra.play().catch(()=>{});
-                if (videoEl.paused && streak < targetStreak) videoEl.play().catch(()=>{});
-            }, { once: true });
+            if (window.Scenes25D && Scenes25D.DombraScene) {
+                Scenes25D.DombraScene.init(document.getElementById('dombra-scene-3d'));
+            }
+
+            audioDombra.pause();
+            audioDombra.currentTime = 0;
+            progressBar.style.width = '0%';
 
             loadQuestion();
         };
@@ -175,7 +169,6 @@
             qData.options.forEach((optText, index) => {
                 const btn = document.createElement('button');
                 btn.className = 'baige-btn';
-                btn.style.background = 'var(--blue)';
                 btn.innerText = optText;
                 btn.onclick = () => checkAnswer(index === qData.correct);
                 optContainer.appendChild(btn);
@@ -186,34 +179,32 @@
             if (isCorrect) {
                 streak++;
                 progressBar.style.width = (streak / targetStreak) * 100 + '%';
-                
-                angryImg.style.display = 'none';
-                videoEl.style.display = 'block';
-                videoEl.play();
+                if (window.Scenes25D && Scenes25D.DombraScene) {
+                    Scenes25D.DombraScene.setAngry(false);
+                }
                 
                 audioWrong.pause();
                 audioWrong.currentTime = 0;
-                if (audioDombra.paused) audioDombra.play();
+                if (audioDombra.paused) audioDombra.play().catch(()=>{});
 
                 if (streak >= targetStreak) {
                     setTimeout(() => {
                         modal.classList.add('active');
                         audioDombra.pause();
-                        videoEl.pause();
                     }, 400);
                     return;
                 }
             } else {
                 streak = 0;
                 progressBar.style.width = '0%';
-                
-                videoEl.pause();
-                videoEl.style.display = 'none';
-                angryImg.style.display = 'block';
+                if (window.Scenes25D && Scenes25D.DombraScene) {
+                    Scenes25D.DombraScene.setAngry(true);
+                }
                 
                 audioDombra.pause();
+                audioDombra.currentTime = 0;
                 audioWrong.currentTime = 0;
-                audioWrong.play();
+                audioWrong.play().catch(()=>{});
                 
                 controlsPanel.style.transition = 'transform 0.1s';
                 controlsPanel.style.transform = 'translateX(-10px)';
@@ -230,11 +221,13 @@
             streak = 0;
             currentQIndex = 0;
             progressBar.style.width = '0%';
-            angryImg.style.display = 'none';
-            videoEl.style.display = 'block';
-            videoEl.play();
+            if (window.Scenes25D && Scenes25D.DombraScene) {
+                Scenes25D.DombraScene.setAngry(false);
+            }
+            audioDombra.pause();
             audioDombra.currentTime = 0;
-            audioDombra.play();
+            audioWrong.pause();
+            audioWrong.currentTime = 0;
             loadQuestion();
         }
     </script>

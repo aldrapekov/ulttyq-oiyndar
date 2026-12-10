@@ -1,7 +1,7 @@
 const UI = {
     ru: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Случайный ученик", game5: "Қыз қуу", p: "Игрок", bot: "🤖 Бот (ИИ)", win: " победил(а)!", draw: "Ничья!", hand: "В руке: ", hit: "Сбито: ", aiRace: "🤖 ИИ скачет...", kqGap: "Разрыв: ", kqCaught: " (догнал!)", kqEscaped: " (оторвалась!)" },
-    kz: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Сақа: ", hit: "Кеней: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
-    kk: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Сақа: ", hit: "Кеней: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
+    kz: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Қолда: ", hit: "Құлатылды: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
+    kk: { game1: "Арқан Тартыс", game2: "Бәйге", game3: "Асық Ату", game4: "Кездейсоқ оқушы", game5: "Қыз қуу", p: "Ойыншы", bot: "🤖 Бот (ЖИ)", win: " жеңді!", draw: "Тең!", hand: "Қолда: ", hit: "Құлатылды: ", aiRace: "🤖 ЖИ шауып барады...", kqGap: "Арақашықтық: ", kqCaught: " (қуып жетті!)", kqEscaped: " (ұзап кетті!)" },
     en: { game1: "Arkan Tartys", game2: "Baige", game3: "Asyk Atu", game4: "Random Student", game5: "Kyz Quu", p: "Player", bot: "🤖 Bot (AI)", win: " wins!", draw: "Draw!", hand: "In hand: ", hit: "Hit: ", aiRace: "🤖 AI is racing...", kqGap: "Gap: ", kqCaught: " (caught up!)", kqEscaped: " (broke away!)" }
 };
 
@@ -169,20 +169,6 @@ const app = {
             navTitleEl.innerText = topTitles[gameType] || 'ÚLY DALA OIYNDARY';
         }
 
-        const bgVideo = document.getElementById('menu-bg-video');
-        if (bgVideo) {
-            const videos = {
-                'arkan': 'arkan_bg.mp4',
-                'baige': 'baige_bg.mp4',
-                'asyk': 'asyk_bg.mp4',
-                'kyzquu': 'kyzquu_bg.mp4'
-            };
-            const targetVideo = videos[gameType];
-            if (targetVideo && !bgVideo.src.includes(targetVideo)) {
-                bgVideo.src = targetVideo;
-            }
-        }
-
         const { playersWrap, diffWrap } = this._getSelects();
         if (diffWrap && gameType !== 'dombra') {
             diffWrap.style.display = isPve ? 'flex' : 'none';
@@ -260,8 +246,11 @@ const arkanGame = {
     score: 0, active: false,
     start() {
         this.score = 0; this.active = true;
-        document.getElementById('rope-marker').style.left = '50%';
         document.getElementById('modal').classList.remove('active');
+        if (window.Scenes25D && Scenes25D.ArkanScene) {
+            Scenes25D.ArkanScene.init(document.getElementById('arkan-arena-3d'));
+            Scenes25D.ArkanScene.setScore(0);
+        }
         this.nextQ('a');
         if(app.mode === 'pvp') this.nextQ('b');
     },
@@ -291,8 +280,9 @@ const arkanGame = {
     },
     updateVisuals() {
         const lang = getAppLang();
-        let visualScore = Math.max(-5, Math.min(5, this.score));
-        document.getElementById('rope-marker').style.left = (50 + (visualScore * 8)) + '%';
+        if (window.Scenes25D && Scenes25D.ArkanScene) {
+            Scenes25D.ArkanScene.setScore(this.score);
+        }
         if(this.score <= -5) { this.active = false; stopTimer(); setTimeout(() => app.showWin(UI[lang].p + " 1" + UI[lang].win), 800); } 
         else if(this.score >= 5) { this.active = false; stopTimer(); setTimeout(() => app.showWin((app.mode==='pve' ? UI[lang].bot : UI[lang].p + " 2") + UI[lang].win), 800); }
     }
@@ -304,21 +294,16 @@ const baigeGame = {
     start() {
         this.active = true; document.getElementById('modal').classList.remove('active');
         const count = app.mode === 'pve' ? 2 : parseInt(localStorage.getItem('gamePlayers') || '2');
-        const trackDiv = document.getElementById('race-track'); trackDiv.innerHTML = '<div class="finish-line"></div>';
+        const trackDiv = document.getElementById('race-track');
+        if (window.Scenes25D && Scenes25D.BaigeScene) {
+            Scenes25D.BaigeScene.init(trackDiv, count);
+        }
         const controlsDiv = document.getElementById('baige-controls'); controlsDiv.innerHTML = '';
         this.players = [];
         const lang = getAppLang();
-        const laneHeightPercent = (100 / count).toFixed(2) + '%';
-        let horseTop = count === 2 ? '10px' : (count === 3 ? '0px' : '-5px'); 
-        let horseSize = count === 2 ? '100px' : (count === 3 ? '80px' : '60px');
 
         for(let i=1; i<=count; i++) {
             this.players.push({ id: i, progress: 92 });
-            const lane = document.createElement('div');
-            lane.className = 'track-lane'; lane.style.height = laneHeightPercent;
-            lane.innerHTML = `<img src="horse.gif" class="horse" id="horse-${i}" style="left: 92%; top: ${horseTop}; height: ${horseSize};">`;
-            trackDiv.appendChild(lane);
-            
             const pName = (app.mode === 'pve' && i === 2) ? UI[lang].bot : UI[lang].p + ' ' + i;
             const panel = document.createElement('div'); panel.className = `player-panel p${i}-color`;
             if (app.mode === 'pve' && i === 2) {
@@ -352,10 +337,13 @@ const baigeGame = {
     applyMove(id) {
         const pIndex = id - 1; this.players[pIndex].progress -= 10;
         if(this.players[pIndex].progress < 5) this.players[pIndex].progress = 5;
-        document.getElementById(`horse-${id}`).style.left = this.players[pIndex].progress + '%';
+        if (window.Scenes25D && Scenes25D.BaigeScene) {
+            Scenes25D.BaigeScene.setProgress(id, this.players[pIndex].progress, true);
+        }
         const lang = getAppLang();
         if(this.players[pIndex].progress <= 5) {
-            this.active = false; const pName = (app.mode === 'pve' && id === 2) ? UI[lang].bot : UI[lang].p + ' ' + id;
+            this.active = false; stopTimer();
+            const pName = (app.mode === 'pve' && id === 2) ? UI[lang].bot : UI[lang].p + ' ' + id;
             app.showWin(pName + UI[lang].win);
         }
     }
@@ -367,191 +355,117 @@ const asykGame = {
     start() {
         this.active = true; document.getElementById('modal').classList.remove('active');
         this.p1 = { ammo: 10, score: 0 }; this.p2 = { ammo: 10, score: 0 };
+        if (window.Scenes25D && Scenes25D.AsykScene) {
+            Scenes25D.AsykScene.init(document.getElementById('asyk-arena-3d'));
+        }
         for(let i=1; i<=2; i++) {
-            this.updateStats(i); const field = document.getElementById(`as-field-${i}`);
-            if(field) {
-                field.innerHTML = '';
-                for(let k=0; k<10; k++) { let a = document.createElement('div'); a.className = 'asyk-target'; a.innerHTML = '<img src="asyq.png" alt="Асық">'; a.id = `as-target-${i}-${k}`; field.appendChild(a); }
-            }
+            this.updateStats(i);
         }
         this.nextQ(1); if(app.mode === 'pvp') this.nextQ(2);
     },
+    disablePlayerControls(id) {
+        const div = document.getElementById(`as-opt-${id}`);
+        if (!div) return;
+        div.querySelectorAll('button').forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('is-disabled');
+        });
+    },
     updateStats(id) {
         const lang = getAppLang();
-        setTxt(`as-hand-${id}`, UI[lang].hand + (id===1?this.p1.ammo:this.p2.ammo)); setTxt(`as-score-${id}`, UI[lang].hit + (id===1?this.p1.score:this.p2.score));
+        const p = id === 1 ? this.p1 : this.p2;
+        p.ammo = Math.max(0, p.ammo);
+        setTxt(`as-hand-${id}`, UI[lang].hand + p.ammo);
+        setTxt(`as-score-${id}`, UI[lang].hit + p.score);
+        if (p.ammo <= 0) {
+            this.disablePlayerControls(id);
+        }
     },
     nextQ(id) {
         if (!this.active) return;
-        const p = id===1 ? this.p1 : this.p2; if (p.ammo <= 0) return;
+        const p = id===1 ? this.p1 : this.p2;
+        if (p.ammo <= 0) {
+            this.disablePlayerControls(id);
+            return;
+        }
         const data = generateQuestionData(); setTxt(`as-q-${id}`, data.text);
         const div = document.getElementById(`as-opt-${id}`);
         if(div) { div.innerHTML = ''; data.options.forEach(opt => { let b = document.createElement('button'); b.className = 'asyk-btn'; b.innerText = opt; b.onclick = () => this.check(id, opt, data.correct, b); div.appendChild(b); }); }
-        if(app.mode === 'pve' && id === 1) startPveTimer('as-timer', () => { this.applyScore(2); this.checkEnd(); });
+        if(app.mode === 'pve' && id === 1) startPveTimer('as-timer', () => {
+            if (!this.active || this.p1.ammo <= 0) return;
+            if (window.Scenes25D && Scenes25D.AsykScene) {
+                Scenes25D.AsykScene.throwAsyk(2, true, this.p2.score);
+            }
+            this.applyScore(2); this.checkEnd();
+        });
     },
     check(id, val, corr, btn) {
-        if(!this.active) return;
-        if(val == corr) { playSnd('correct'); this.applyScore(id); } 
-        else { playSnd('wrong'); if(app.mode === 'pve' && id === 1) this.applyScore(2); else { (id===1?this.p1:this.p2).ammo--; this.updateStats(id); } }
+        const p = id === 1 ? this.p1 : this.p2;
+        if(!this.active || p.ammo <= 0) return;
+        if(val == corr) {
+            playSnd('correct');
+            const targetIdx = id === 1 ? this.p1.score : this.p2.score;
+            if (window.Scenes25D && Scenes25D.AsykScene) {
+                Scenes25D.AsykScene.throwAsyk(id, true, targetIdx);
+            }
+            this.applyScore(id);
+        } else {
+            playSnd('wrong');
+            if (btn) { btn.style.background = '#555'; setTimeout(() => { btn.style.background = ''; }, 300); }
+            if (window.Scenes25D && Scenes25D.AsykScene) {
+                Scenes25D.AsykScene.throwAsyk(id, false, 0);
+            }
+            if(app.mode === 'pve' && id === 1) {
+                if (window.Scenes25D && Scenes25D.AsykScene) {
+                    Scenes25D.AsykScene.throwAsyk(2, true, this.p2.score);
+                }
+                this.applyScore(2);
+            } else {
+                p.ammo = Math.max(0, p.ammo - 1);
+                this.updateStats(id);
+            }
+        }
         this.checkEnd(id);
     },
     applyScore(id) {
         const p = id===1 ? this.p1 : this.p2;
-        if(app.mode === 'pve' && id === 2) { this.p1.ammo--; } else { p.ammo--; }
-        const target = document.getElementById(`as-target-${id}-${p.score}`); if(target) target.classList.add('hit');
+        if(app.mode === 'pve' && id === 2) { this.p1.ammo = Math.max(0, this.p1.ammo - 1); } else { p.ammo = Math.max(0, p.ammo - 1); }
         p.score++; this.updateStats(1); this.updateStats(2);
     },
     checkEnd(lastId = 1) {
         if(!this.active) return;
+        if (this.p1.ammo <= 0) this.disablePlayerControls(1);
+        if (this.p2.ammo <= 0) this.disablePlayerControls(2);
         let isEnd = (app.mode === 'pve' && this.p1.ammo <= 0) || (app.mode === 'pvp' && this.p1.ammo <= 0 && this.p2.ammo <= 0);
         if (isEnd) {
-            this.active = false; stopTimer(); const lang = getAppLang();
+            this.active = false; stopTimer();
+            this.disablePlayerControls(1); this.disablePlayerControls(2);
+            const lang = getAppLang();
             let text = this.p1.score > this.p2.score ? UI[lang].p + " 1" + UI[lang].win : (this.p2.score > this.p1.score ? (app.mode==='pve'?UI[lang].bot:UI[lang].p + " 2") + UI[lang].win : UI[lang].draw);
-            app.showWin(text);
+            setTimeout(() => app.showWin(text), 450);
         } else {
             if(app.mode === 'pve') this.nextQ(1); else if (lastId === 1 && this.p1.ammo > 0) this.nextQ(1); else if (lastId === 2 && this.p2.ammo > 0) this.nextQ(2);
         }
     }
 };
 
-// --- ЛОГИКА ҚЫЗ ҚУУ (Погоня по разрыву с плавной интерполяцией и границами) ---
+// --- ЛОГИКА ҚЫЗ ҚУУ (Погоня по разрыву на 2.5D-сцене Three.js) ---
 const kyzquuGame = {
-    gap: 1,
-    maxGap: 2,
+    gap: 2,
+    maxGap: 4,
     active: false,
-    boyX: null,
-    girlX: null,
-    boyDash: 0,
-    girlDash: 0,
-    rafId: null,
-    lastFrameTs: 0,
-
-    _clamp(val, min, max) {
-        return Math.max(min, Math.min(max, val));
-    },
-
-    _getLayoutMetrics() {
-        const arena = document.getElementById('kyzquu-arena') || document.querySelector('.kyzquu-arena');
-        const boyEl = document.getElementById('kq-boy');
-        const girlEl = document.getElementById('kq-girl');
-        if (!arena || !boyEl || !girlEl) return null;
-
-        const pad = 12;
-        const arenaW = arena.clientWidth || 400;
-        const arenaH = arena.clientHeight || 300;
-        const boyW = boyEl.offsetWidth || 110;
-        const boyH = boyEl.offsetHeight || 85;
-        const girlW = girlEl.offsetWidth || 98;
-        const girlH = girlEl.offsetHeight || 75;
-
-        const boyMinX = pad;
-        const boyMaxX = Math.max(pad, arenaW - boyW - pad);
-        const girlMinX = pad;
-        const girlMaxX = Math.max(pad, arenaW - girlW - pad);
-
-        const boyY = this._clamp(arenaH * 0.72, pad, Math.max(pad, arenaH - boyH - pad));
-        const girlY = this._clamp(arenaH * 0.56, pad, Math.max(pad, arenaH - girlH - pad));
-
-        const t = this._clamp(this.gap / (this.maxGap + 1), 0, 1);
-        const boyRatio = 0.52 * (1 - t) + 0.04 * t;
-        const girlRatio = 0.56 * (1 - t) + 0.96 * t;
-
-        const maxDashPx = Math.min(28, arenaW * 0.06);
-        const boyDashPx = Math.sin(this.boyDash * Math.PI) * maxDashPx;
-        const girlDashPx = Math.sin(this.girlDash * Math.PI) * maxDashPx;
-
-        const boyTargetX = this._clamp(boyMinX + (boyMaxX - boyMinX) * boyRatio + boyDashPx, boyMinX, boyMaxX);
-        const girlTargetX = this._clamp(girlMinX + (girlMaxX - girlMinX) * girlRatio + girlDashPx, girlMinX, girlMaxX);
-
-        return {
-            boyEl, girlEl,
-            boyMinX, boyMaxX, boyY, boyTargetX,
-            girlMinX, girlMaxX, girlY, girlTargetX
-        };
-    },
-
-    _applyTransforms(m) {
-        const bx = this._clamp(this.boyX, m.boyMinX, m.boyMaxX);
-        const gx = this._clamp(this.girlX, m.girlMinX, m.girlMaxX);
-        this.boyX = bx;
-        this.girlX = gx;
-        m.boyEl.style.transform = `translate3d(${bx.toFixed(2)}px, ${m.boyY.toFixed(2)}px, 0)`;
-        m.girlEl.style.transform = `translate3d(${gx.toFixed(2)}px, ${m.girlY.toFixed(2)}px, 0)`;
-    },
-
-    _startLoop() {
-        if (this.rafId) cancelAnimationFrame(this.rafId);
-        this.lastFrameTs = performance.now();
-        const step = (now) => {
-            const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTs) / 1000));
-            this.lastFrameTs = now;
-
-            if (this.boyDash > 0.005) this.boyDash *= Math.pow(0.015, dt);
-            else this.boyDash = 0;
-
-            if (this.girlDash > 0.005) this.girlDash *= Math.pow(0.015, dt);
-            else this.girlDash = 0;
-
-            const m = this._getLayoutMetrics();
-            if (m) {
-                if (this.boyX === null) this.boyX = m.boyTargetX;
-                if (this.girlX === null) this.girlX = m.girlTargetX;
-
-                const alpha = 1 - Math.pow(0.0012, dt);
-                this.boyX += (m.boyTargetX - this.boyX) * alpha;
-                this.girlX += (m.girlTargetX - this.girlX) * alpha;
-                this._applyTransforms(m);
-            }
-
-            const settled = m &&
-                Math.abs(this.boyX - m.boyTargetX) < 0.25 &&
-                Math.abs(this.girlX - m.girlTargetX) < 0.25 &&
-                this.boyDash === 0 &&
-                this.girlDash === 0;
-
-            if (this.active || !settled) {
-                this.rafId = requestAnimationFrame(step);
-            } else {
-                this.rafId = null;
-            }
-        };
-        this.rafId = requestAnimationFrame(step);
-    },
 
     start() {
-        this.gap = 1;
+        this.gap = 2;
         this.active = true;
-        this.boyDash = 0;
-        this.girlDash = 0;
-        this.boyX = null;
-        this.girlX = null;
         document.getElementById('modal').classList.remove('active');
 
-        const m = this._getLayoutMetrics();
-        if (m) {
-            this.boyX = m.boyTargetX;
-            this.girlX = m.girlTargetX;
-            this._applyTransforms(m);
-        }
-
-        if (!this._boundResize) {
-            this._boundResize = true;
-            const clampNow = () => {
-                const metrics = this._getLayoutMetrics();
-                if (metrics) {
-                    if (this.boyX === null) this.boyX = metrics.boyTargetX;
-                    if (this.girlX === null) this.girlX = metrics.girlTargetX;
-                    this._applyTransforms(metrics);
-                }
-            };
-            window.addEventListener('resize', clampNow);
-            ['kq-boy', 'kq-girl'].forEach(id => {
-                const img = document.getElementById(id);
-                if (img) img.addEventListener('load', clampNow);
-            });
+        if (window.Scenes25D && Scenes25D.KyzquuScene) {
+            Scenes25D.KyzquuScene.init(document.getElementById('kyzquu-canvas-wrap'));
+            Scenes25D.KyzquuScene.setState(this.gap, false, false);
         }
 
         this.updateVisuals();
-        this._startLoop();
         this.nextQ('a');
         if (app.mode === 'pvp') this.nextQ('b');
     },
@@ -574,8 +488,10 @@ const kyzquuGame = {
         if (app.mode === 'pve' && team === 'a') {
             startPveTimer('kq-timer', () => {
                 if (!this.active) return;
-                this.gap += 1;
-                this.girlDash = 1;
+                this.gap = Math.min(this.maxGap, this.gap + 1);
+                if (window.Scenes25D && Scenes25D.KyzquuScene) {
+                    Scenes25D.KyzquuScene.setState(this.gap, false, true);
+                }
                 this.updateVisuals();
                 if (this.active) this.nextQ('a');
             });
@@ -584,23 +500,28 @@ const kyzquuGame = {
 
     check(team, val, corr, btn) {
         if (!this.active) return;
+        let boyBurst = false;
+        let girlBurst = false;
         if (val == corr) {
             playSnd('correct');
             if (team === 'a') {
                 this.gap = Math.max(0, this.gap - 1);
-                this.boyDash = 1;
+                boyBurst = true;
             } else {
-                this.gap += 1;
-                this.girlDash = 1;
+                this.gap = Math.min(this.maxGap, this.gap + 1);
+                girlBurst = true;
             }
         } else {
             playSnd('wrong');
             btn.style.background = '#555';
             setTimeout(() => { btn.style.background = ''; }, 300);
             if (app.mode === 'pve' && team === 'a') {
-                this.gap += 1;
-                this.girlDash = 1;
+                this.gap = Math.min(this.maxGap, this.gap + 1);
+                girlBurst = true;
             }
+        }
+        if (window.Scenes25D && Scenes25D.KyzquuScene) {
+            Scenes25D.KyzquuScene.setState(this.gap, boyBurst, girlBurst);
         }
         this.updateVisuals();
         if (this.active) this.nextQ(team);
@@ -609,13 +530,12 @@ const kyzquuGame = {
     updateVisuals() {
         const lang = getAppLang();
         setTxt('kq-gap-badge', `${UI[lang].kqGap}${this.gap}`);
-        if (!this.rafId) this._startLoop();
 
         if (this.gap <= 0) {
             this.active = false;
             stopTimer();
             setTimeout(() => app.showWin(UI[lang].p + " 1 (Жігіт)" + UI[lang].win + UI[lang].kqCaught), 450);
-        } else if (this.gap > this.maxGap) {
+        } else if (this.gap >= this.maxGap) {
             this.active = false;
             stopTimer();
             const pName = app.mode === 'pve' ? UI[lang].bot : UI[lang].p + " 2 (Қыз)";

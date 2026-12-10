@@ -14,22 +14,21 @@
     <div id="arkan-screen" class="screen">
         <button class="home-btn" onclick="app.goHome()">🏠 Меню</button>
         <div class="arkan-layout">
-            <div class="arkan-zone p1-color">
-                <h2 id="at-team-a">Игрок 1</h2>
-                <div class="timer-container" id="at-timer-box"><div class="timer-bar" id="at-timer"></div></div>
-                <div class="arkan-q-box" id="at-q-a">?</div>
-                <div class="arkan-options" id="at-opt-a"></div>
-            </div>
-            <div class="arkan-arena">
-                <div class="center-line"></div>
-                <div id="rope-marker" class="rope-marker"></div>
-            </div>
-            <div class="arkan-zone p2-color">
-                <h2 id="at-team-b">Игрок 2</h2>
-                <div class="ai-status" id="at-ai-status">🤖 ИИ ждет ошибку...</div>
-                <div id="at-p2-controls" style="display:flex; flex-direction:column; flex:1; justify-content: center;">
-                    <div class="arkan-q-box" id="at-q-b">?</div>
-                    <div class="arkan-options" id="at-opt-b"></div>
+            <div class="arkan-arena" id="arkan-arena-3d"></div>
+            <div class="qa-bottom-row">
+                <div class="arkan-zone p1-color">
+                    <h2 id="at-team-a">Игрок 1</h2>
+                    <div class="timer-container" id="at-timer-box"><div class="timer-bar" id="at-timer"></div></div>
+                    <div class="arkan-q-box" id="at-q-a">?</div>
+                    <div class="arkan-options" id="at-opt-a"></div>
+                </div>
+                <div class="arkan-zone p2-color">
+                    <h2 id="at-team-b">Игрок 2</h2>
+                    <div class="ai-status" id="at-ai-status">🤖 ИИ ждет ошибку...</div>
+                    <div id="at-p2-controls" style="display:flex; flex-direction:column; flex:1; min-height:0; justify-content: flex-end;">
+                        <div class="arkan-q-box" id="at-q-b">?</div>
+                        <div class="arkan-options" id="at-opt-b"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -43,6 +42,8 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

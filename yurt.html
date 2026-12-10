@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Киіз үй | ÚLY DALA OIYNDARY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="spinning-pattern"></div>
+
+    <div id="rotate-screen" class="rotate-overlay">
+        <div class="rotate-icon">📱</div>
+        <h2>Бұрыңыз / Поверните экран</h2>
+        <p>Ойын көлденең режимге арналған</p>
+    </div>
+
+    <!-- СТАНДАРТНАЯ ШАПКА САЙТА -->
+    <header class="top-navbar">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <button class="nav-btn" onclick="toggleSidebar()">☰</button>
+            <button class="nav-btn" onclick="window.location.href='index.html'" style="font-size: 1.2rem;" title="На главную">🏠</button>
+        </div>
+        <div class="nav-title" data-yurt-i18n="navTitle">ÚLY DALA OIYNDARY</div>
+        <div style="display: flex; justify-content: flex-end;">
+            <div class="main-lang-switcher">
+                <button onclick="yurtGame.setLanguage('kk')">KZ</button>
+                <button onclick="yurtGame.setLanguage('ru')">RU</button>
+                <button onclick="yurtGame.setLanguage('en')">EN</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dark-overlay" id="dark-overlay" onclick="toggleSidebar()"></div>
+    <nav class="sidebar" id="sidebar">
+        <button class="close-sidebar" onclick="toggleSidebar()">✖</button>
+        <a class="sidebar-item" href="index.html" style="color: #8e24aa; border-bottom: 2px solid #eee; margin-bottom: 10px;" data-yurt-i18n="menuHome">🏠 Басты бет / Главная</a>
+
+        <div class="sidebar-category" onclick="toggleSubmenu('submenu-games', 'arrow-games')">
+            <span data-yurt-i18n="catGames">Ұлттық ойындар / Игры</span><span class="category-arrow open" id="arrow-games">▼</span>
+        </div>
+        <div class="submenu open" id="submenu-games">
+            <a class="sidebar-item" href="menu.html?game=arkan" data-yurt-i18n="gameArkan">➰ Арқан Тартыс</a>
+            <a class="sidebar-item" href="menu.html?game=baige" data-yurt-i18n="gameBaige">🐎 Бәйге</a>
+            <a class="sidebar-item" href="menu.html?game=asyk" data-yurt-i18n="gameAsyk">🦴 Асық Ату</a>
+            <a class="sidebar-item" href="menu.html?game=kyzquu" data-yurt-i18n="gameKyzquu">🏇 Қыз қуу</a>
+            <a class="sidebar-item" href="dombra.html" style="color: #00B1C1;" data-yurt-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-yurt-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+        </div>
+        <div class="sidebar-category" style="margin-top: 10px;" onclick="toggleSubmenu('submenu-tools', 'arrow-tools')">
+            <span data-yurt-i18n="catTools">Құралдар / Инструменты</span><span class="category-arrow" id="arrow-tools">▼</span>
+        </div>
+        <div class="submenu" id="submenu-tools">
+            <a class="sidebar-item" href="selector.html" data-yurt-i18n="toolRandom">📷 Случайный ученик</a>
+            <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-yurt-i18n="toolTraining">🎯 Тренинг</a>
+        </div>
+    </nav>
+
+    <!-- ОСНОВНОЙ ИГРОВОЙ ЭКРАН -->
+    <div id="yurt-screen" class="screen">
+        <div class="yurt-layout">
+
+            <!-- Верхняя панель статуса этапа и прогресса 0/7 → 7/7 -->
+            <div class="yurt-hud-strip">
+                <div class="yurt-progress-wrap">
+                    <span class="yurt-progress-text" id="yurt-progress-text">Сборка: 0/7</span>
+                    <div class="yurt-progress-track">
+                        <div class="yurt-progress-bar" id="yurt-progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="yurt-stage-banner" id="yurt-stage-banner">
+                    <div class="yurt-stage-title" id="yurt-stage-title">Сборка юрты «Киіз үй»</div>
+                    <div class="yurt-stage-desc" id="yurt-stage-desc">Ответьте правильно на 7 вопросов, чтобы шаг за шагом собрать юрту и разжечь очаг.</div>
+                </div>
+
+                <div class="yurt-hud-actions">
+                    <button type="button" class="yurt-hud-btn is-primary" id="yurt-restart-btn" onclick="yurtGame.startRound()" data-yurt-i18n="restartBtn">↻ Рестарт</button>
+                </div>
+            </div>
+
+            <!-- 2.5D-сцена поэтапной сборки юрты -->
+            <div class="yurt-media-zone">
+                <div id="yurt-scene-3d" style="width: 100%; height: 100%;"></div>
+            </div>
+
+            <!-- Нижняя высококонтрастная зона вопроса и ответов -->
+            <div class="yurt-bottom-zone p1-color" id="yurt-controls-panel">
+                <div class="dombra-q-box" id="yurt-q">Загрузка вопроса...</div>
+                <div id="yurt-opt"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ЭКРАН ПОДГОТОВКИ ТЕСТА (В СТИЛЕ menu.html?game=baige) -->
+    <div id="yurt-setup-modal" class="content-overlay yurt-setup-overlay active">
+        <div class="setup-card">
+            <div class="step-title" data-yurt-i18n-html="step1Html"><b>Шаг 1:</b> Скопируйте задание и отправьте его в ChatGPT, Яндекс Алису или Gemini вместе с материалом урока (ориентир — 7 вопросов под 7 этапов).</div>
+            <textarea id="yurt-prompt-text" class="step-textarea" readonly style="height: 85px; background: #f8f9fa;"></textarea>
+
+            <div class="step-title" data-yurt-i18n-html="step2Html"><b>Шаг 2:</b> Скопируйте ответ от ИИ, вставьте сюда и загрузите в игру.</div>
+            <textarea id="yurt-quiz-input" class="step-textarea" style="height: 115px; margin-bottom: 10px;"></textarea>
+
+            <div class="yurt-validation-msg" id="yurt-validation-msg"></div>
+
+            <div class="buttons-row" style="margin-top: 16px;">
+                <button type="button" class="action-btn" id="yurt-copy-btn" onclick="yurtGame.copyPrompt()" data-yurt-i18n="copyBtn">Скопировать задание для ИИ</button>
+                <button type="button" class="action-btn" id="yurt-start-btn" onclick="yurtGame.saveAndStart()" disabled data-yurt-i18n="startBtn">Сохранить и перейти в игру</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФИНАЛЬНОЕ МОДАЛЬНОЕ ОКНО (7/7) -->
+    <div id="yurt-win-modal" class="modal-overlay">
+        <div class="modal-content yurt-win-card">
+            <h2 class="yurt-win-title" data-yurt-i18n="winTitle">Керемет! Киіз үй тігілді! ⛺</h2>
+            <p class="yurt-win-desc" data-yurt-i18n="winDesc">Все 7 этапов пройдены: юрта собрана, казан на очаге, и дым поднимается из шаңырақа!</p>
+            <div class="yurt-win-actions">
+                <button type="button" class="yurt-win-btn is-gold" onclick="yurtGame.startRound()" data-yurt-i18n="winRestartBtn">Собрать заново</button>
+                <button type="button" class="yurt-win-btn" onclick="window.location.href='index.html'" data-yurt-i18n="winMenuBtn">Главное меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
+    <script src="yurt.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('dark-overlay').classList.toggle('active');
+        }
+        function toggleSubmenu(submenuId, arrowId) {
+            document.getElementById(submenuId).classList.toggle('open');
+            document.getElementById(arrowId).classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

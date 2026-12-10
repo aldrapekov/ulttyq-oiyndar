@@ -38,15 +38,14 @@
         <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық Ату</a>
         <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
         <a class="sidebar-item" href="menu.html?game=dombra" data-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
+        <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
 
         <div class="sidebar-category" style="margin-top: 20px;" data-i18n="catTools">Құралдар / Инструменты</div>
         <a class="sidebar-item" href="selector.html" data-i18n="toolRandom">📷 Случайный ученик</a>
         <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
     </nav>
 
-    <video class="video-bg" id="bg-video" autoplay loop muted playsinline>
-        <source src="intro_bg.mp4" type="video/mp4">
-    </video>
+    <div class="video-bg" id="steppe-bg-canvas"></div>
 
     <div class="content-overlay">
         <div class="setup-card">
@@ -98,6 +97,8 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
     <script src="app.js"></script>
     <script>
         // --- СЛОВАРЬ ПЕРЕВОДОВ ДЛЯ МЕНЮ ---
@@ -105,7 +106,7 @@
             ru: {
                 navTitle: "Úly Dala Oıyndary", menuHome: "🏠 Главная", catGames: "Игры",
                 gameArkan: "➰ Арқан Тартыс (Перетягивание каната)", gameBaige: "🐎 Бәйге (Скачки)",
-                gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу (Догони девушку)", gameDombra: "🪕 Домбырашы (Одиночная)",
+                gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу (Догони девушку)", gameDombra: "🪕 Домбырашы (Одиночная)", gameYurt: "⛺ Киіз үй (Сборка юрты)",
                 catTools: "Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
                 
                 labelMode: "РЕЖИМ", optPve: "игрок vs ИИ", optPvp: "игрок vs игрок",
@@ -119,7 +120,7 @@
             },
             kk: {
                 navTitle: "Ұлы Дала Ойындары", menuHome: "🏠 Басты бет", catGames: "Ұлттық ойындар",
-                gameArkan: "➰ Арқан Тартыс", gameBaige: "🐎 Бәйге", gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу", gameDombra: "🪕 Домбырашы",
+                gameArkan: "➰ Арқан Тартыс", gameBaige: "🐎 Бәйге", gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу", gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Құрастыру)",
                 catTools: "Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
                 
                 labelMode: "РЕЖИМ", optPve: "ойыншы vs ЖИ", optPvp: "ойыншы vs ойыншы",
@@ -134,7 +135,7 @@
             en: {
                 navTitle: "Games of the Great Steppe", menuHome: "🏠 Home", catGames: "National Games",
                 gameArkan: "➰ Arkan Tartys (Tug of War)", gameBaige: "🐎 Baige (Horse Racing)",
-                gameAsyk: "🦴 Asyk Atu", gameKyzquu: "🏇 Kyz Quu (Catch the Girl)", gameDombra: "🪕 Dómbyrashy (Solo)",
+                gameAsyk: "🦴 Asyk Atu", gameKyzquu: "🏇 Kyz Quu (Catch the Girl)", gameDombra: "🪕 Dómbyrashy (Solo)", gameYurt: "⛺ Kiiz Ui (Build a Yurt)",
                 catTools: "Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
                 
                 labelMode: "MODE", optPve: "player vs AI", optPvp: "player vs player",
@@ -154,6 +155,9 @@
 
         // Настраиваем интерфейс под конкретную игру при загрузке DOM (не дожидаясь загрузки видео)
         document.addEventListener('DOMContentLoaded', () => {
+            if (window.Scenes25D && Scenes25D.SteppeBgScene) {
+                Scenes25D.SteppeBgScene.mount(document.getElementById('steppe-bg-canvas'));
+            }
             const savedLang = localStorage.getItem('siteLanguage') || 'ru';
 
             // Если открыта домбра, перестраиваем селекторы под её параметры
