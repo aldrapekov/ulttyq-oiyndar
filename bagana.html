@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бағанаға өрмелеу | ÚLY DALA OIYNDARY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <audio id="bgm" src="bgm.mp3" loop></audio>
+    <div id="spinning-pattern"></div>
+
+    <div id="rotate-screen" class="rotate-overlay">
+        <div class="rotate-icon">📱</div>
+        <h2>Бұрыңыз / Поверните экран</h2>
+        <p>Ойын көлденең режимге арналған</p>
+    </div>
+
+    <!-- СТАНДАРТНАЯ ШАПКА САЙТА -->
+    <header class="top-navbar">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <button class="nav-btn" onclick="toggleSidebar()">☰</button>
+            <button class="nav-btn" onclick="window.location.href='index.html'" style="font-size: 1.2rem;" title="На главную">🏠</button>
+        </div>
+        <div class="nav-title">ÚLY DALA OIYNDARY</div>
+        <div style="display: flex; justify-content: flex-end;">
+            <div class="main-lang-switcher">
+                <button onclick="setBagLanguage('kk')">KZ</button>
+                <button onclick="setBagLanguage('ru')">RU</button>
+                <button onclick="setBagLanguage('en')">EN</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dark-overlay" id="dark-overlay" onclick="toggleSidebar()"></div>
+    <nav class="sidebar" id="sidebar">
+        <button class="close-sidebar" onclick="toggleSidebar()">✖</button>
+        <a class="sidebar-item" href="index.html" style="color: #8e24aa;" data-bag-i18n="menuHome">🏠 Басты бет / Главная</a>
+
+        <div class="sidebar-category"><span data-bag-i18n="catSolo">👤 На одного</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=dombra" data-bag-i18n="gameDombra">🪕 Домбырашы</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-bag-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+            <a class="sidebar-item" href="menu.html?game=koje" data-bag-i18n="gameKoje">🍲 Наурыз көже</a>
+        </div>
+
+        <div class="sidebar-category"><span data-bag-i18n="catDuo">👥 На двоих</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=audaryspak" data-bag-i18n="gameAudaryspak">🐎 Аударыспақ</a>
+            <a class="sidebar-item" href="menu.html?game=kyzquu" data-bag-i18n="gameKyzquu">🏇 Қыз қуу</a>
+            <a class="sidebar-item" href="menu.html?game=arkan" data-bag-i18n="gameArkan">➰ Арқан тартыс</a>
+        </div>
+
+        <div class="sidebar-category"><span data-bag-i18n="catQuad">🏆 До 4 игроков</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=baige" data-bag-i18n="gameBaige">🐎 Бәйге</a>
+            <a class="sidebar-item" href="menu.html?game=sadak" data-bag-i18n="gameSadak">🏹 Садақ ату</a>
+            <a class="sidebar-item" href="menu.html?game=asyk" data-bag-i18n="gameAsyk">🦴 Асық ату</a>
+            <a class="sidebar-item" href="menu.html?game=bagana" style="color: #6a1b9a;" data-bag-i18n="gameBagana">🪜 Бағанаға өрмелеу</a>
+            <a class="sidebar-item" href="menu.html?game=koi" data-bag-i18n="gameKoi">🐑 Қой көтеру</a>
+        </div>
+
+        <div class="sidebar-category"><span data-bag-i18n="catTools">🛠 Инструменты</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="selector.html" data-bag-i18n="toolRandom">📷 Случайный ученик</a>
+            <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-bag-i18n="toolTraining">🎯 Тренинг</a>
+        </div>
+    </nav>
+
+    <!-- ИГРОВОЙ ЭКРАН БАҒАНАҒА ӨРМЕЛЕУ (2–4 УЧАСТНИКА) -->
+    <div id="bagana-screen" class="screen">
+        <div class="sadak-layout">
+            <div class="sadak-arena">
+                <div class="sadak-scale-badge" id="bagana-top-badge" data-bag-i18n="topBadge">🪜 Цель: вершина (100%) — отвечай быстрее!</div>
+                <div class="arena-top-actions">
+                    <button type="button" class="yurt-hud-btn is-primary" onclick="baganaGame.restart()" data-bag-i18n="btnRestart">↻ Рестарт</button>
+                </div>
+                <div class="arena-toast" id="bagana-toast"></div>
+                <div id="bagana-scene-3d" style="width: 100%; height: 100%;"></div>
+            </div>
+
+            <div class="qa-bottom-row sadak-controls-row" id="bagana-controls"></div>
+        </div>
+    </div>
+
+    <!-- ФИНАЛЬНОЕ МОДАЛЬНОЕ ОКНО -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content sadak-win-card">
+            <h2 id="winner-text" style="color: #005f73; font-size: 1.55rem; margin-bottom: 12px;" data-bag-i18n="winDefault">Победа!</h2>
+            <div id="bagana-standings" class="sadak-final-stats"></div>
+            <button type="button" onclick="baganaGame.restart()" class="yurt-win-btn is-gold" style="width: 100%; margin-bottom: 10px;" data-bag-i18n="btnReplay">Сыграть заново</button>
+            <button type="button" onclick="app.goHome()" class="yurt-win-btn" style="width: 100%;" data-bag-i18n="btnMainMenu">Меню</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="scenes.js"></script>
+    <script src="app.js"></script>
+    <script src="bagana.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('dark-overlay').classList.toggle('active');
+        }
+        function toggleSubmenu(submenuId, arrowId) {
+            document.getElementById(submenuId).classList.toggle('open');
+            document.getElementById(arrowId).classList.toggle('open');
+        }
+    </script>
+    <script src="sidebar.js"></script>
+</body>
+</html>

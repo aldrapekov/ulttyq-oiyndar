@@ -29,20 +29,36 @@
 
     <nav class="sidebar" id="sidebar">
         <button class="close-sidebar" onclick="toggleSidebar()">✖</button>
-        
-        <a class="sidebar-item" href="index.html" style="color: #8e24aa; border-bottom: 2px solid #eee; margin-bottom: 10px;" data-i18n="menuHome">🏠 Басты бет / Главная</a>
+        <a class="sidebar-item" href="index.html" style="color: #8e24aa;" data-i18n="menuHome">🏠 Басты бет / Главная</a>
 
-        <div class="sidebar-category" data-i18n="catGames">Ұлттық ойындар / Игры</div>
-        <a class="sidebar-item" href="menu.html?game=arkan" data-i18n="gameArkan">➰ Арқан Тартыс</a>
-        <a class="sidebar-item" href="menu.html?game=baige" data-i18n="gameBaige">🐎 Бәйге</a>
-        <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық Ату</a>
-        <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
-        <a class="sidebar-item" href="menu.html?game=dombra" data-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
-        <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+        <div class="sidebar-category"><span data-i18n="catSolo">👤 На одного</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=dombra" data-i18n="gameDombra">🪕 Домбырашы</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+            <a class="sidebar-item" href="menu.html?game=koje" data-i18n="gameKoje">🍲 Наурыз көже</a>
+        </div>
 
-        <div class="sidebar-category" style="margin-top: 20px;" data-i18n="catTools">Құралдар / Инструменты</div>
-        <a class="sidebar-item" href="selector.html" data-i18n="toolRandom">📷 Случайный ученик</a>
-        <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
+        <div class="sidebar-category"><span data-i18n="catDuo">👥 На двоих</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=audaryspak" data-i18n="gameAudaryspak">🐎 Аударыспақ</a>
+            <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
+            <a class="sidebar-item" href="menu.html?game=arkan" data-i18n="gameArkan">➰ Арқан тартыс</a>
+        </div>
+
+        <div class="sidebar-category"><span data-i18n="catQuad">🏆 До 4 игроков</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=baige" data-i18n="gameBaige">🐎 Бәйге</a>
+            <a class="sidebar-item" href="menu.html?game=sadak" data-i18n="gameSadak">🏹 Садақ ату</a>
+            <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық ату</a>
+            <a class="sidebar-item" href="menu.html?game=bagana" data-i18n="gameBagana">🪜 Бағанаға өрмелеу</a>
+            <a class="sidebar-item" href="menu.html?game=koi" data-i18n="gameKoi">🐑 Қой көтеру</a>
+        </div>
+
+        <div class="sidebar-category"><span data-i18n="catTools">🛠 Инструменты</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="selector.html" data-i18n="toolRandom">📷 Случайный ученик</a>
+            <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
+        </div>
     </nav>
 
     <div class="video-bg" id="steppe-bg-canvas"></div>
@@ -76,6 +92,17 @@
                         <option value="hard" data-i18n="optHard">4 сек</option>
                         <option value="impossible" data-i18n="optImpossible">3 сек</option>
                     </select>
+                    <input type="number" class="control-select" id="input-sadak-seconds" min="5" max="120" step="1" value="15" placeholder="15" style="display: none; width: 130px;" title="5–120 сек">
+                </div>
+
+                <!-- ЧЕТВЕРТЫЙ СЕЛЕКТОР (Стрелы для Садақ ату) -->
+                <div class="control-group" id="group-param-4" style="display: none;">
+                    <span class="control-label" id="label-param-4" data-i18n="labelArrows">стрелы</span>
+                    <select class="control-select" id="select-param-4">
+                        <option value="5">5</option>
+                        <option value="7" selected>7</option>
+                        <option value="10">10</option>
+                    </select>
                 </div>
                 
                 <div style="flex: 1; color: #666; font-size: 0.9rem; display: flex; align-items: flex-end; padding-bottom: 10px;" data-i18n="comingSoon">
@@ -104,46 +131,62 @@
         // --- СЛОВАРЬ ПЕРЕВОДОВ ДЛЯ МЕНЮ ---
         const translations = {
             ru: {
-                navTitle: "Úly Dala Oıyndary", menuHome: "🏠 Главная", catGames: "Игры",
-                gameArkan: "➰ Арқан Тартыс (Перетягивание каната)", gameBaige: "🐎 Бәйге (Скачки)",
-                gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу (Догони девушку)", gameDombra: "🪕 Домбырашы (Одиночная)", gameYurt: "⛺ Киіз үй (Сборка юрты)",
-                catTools: "Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
+                navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Главная",
+                catSolo: "👤 На одного", catDuo: "👥 На двоих", catQuad: "🏆 До 4 игроков",
+                gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Сборка юрты)", gameKoje: "🍲 Наурыз көже",
+                gameAudaryspak: "🐎 Аударыспақ", gameKyzquu: "🏇 Қыз қуу", gameArkan: "➰ Арқан тартыс",
+                gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
+                catTools: "🛠 Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
                 
-                labelMode: "РЕЖИМ", optPve: "игрок vs ИИ", optPvp: "игрок vs игрок",
-                labelPlayers: "ИГРОКИ", labelTimer: "ТАЙМЕР",
+                labelMode: "РЕЖИМ", optPve: "игрок vs ИИ", optMixed: "смешанный (игроки + ИИ)", optPvp: "игрок vs игрок",
+                labelPlayers: "ИГРОКИ", labelTimer: "ТАЙМЕР", labelTimerSec: "ТАЙМЕР (СЕК, 5–120)", labelPhaseTimer: "ФАЗА 1 (СЕК, 10–120)", labelArrows: "СТРЕЛЫ",
                 optEasy: "6 сек", optMedium: "5 сек", optHard: "4 сек", optImpossible: "3 сек",
                 comingSoon: "сюда еще что-нибудь придумаю",
                 step1: "<b>Шаг 1:</b> Скопируйте задание и отправьте его в ChatGPT, Яндекс Алису или Gemini вместе с материалом урока.",
                 promptText: 'Ты профессиональный учитель. Составь 30 тестовых вопросов по моему тексту. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]',
+                promptTextKoje: 'Ты профессиональный учитель. Составь 7 (или больше) тестовых вопросов по моему тексту для 7 этапов приготовления Наурыз көже. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]',
+                kojeSetupNote: "🍲 Режим «Наурыз көже»: 7 последовательных шагов приготовления. Вставьте свой тест или оставьте поле пустым для стандартных вопросов.",
+                koiSetupNote: "🐑 Режим «Қой көтеру»: Фаза 1 — набор энергии за время (+15/+10/+5), Фаза 2 — приседания со стоимостью 1, 2, 3...",
                 step2: "<b>Шаг 2:</b> Скопируйте ответ от ИИ, вставьте сюда и загрузите в игру.",
                 btnCopy: "Скопировать задание для ИИ", btnSave: "Сохранить и перейти в игру"
             },
             kk: {
-                navTitle: "Ұлы Дала Ойындары", menuHome: "🏠 Басты бет", catGames: "Ұлттық ойындар",
-                gameArkan: "➰ Арқан Тартыс", gameBaige: "🐎 Бәйге", gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу", gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Құрастыру)",
-                catTools: "Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
+                navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Басты бет",
+                catSolo: "👤 Бір ойыншыға", catDuo: "👥 Екі ойыншыға", catQuad: "🏆 4 ойыншыға дейін",
+                gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Құрастыру)", gameKoje: "🍲 Наурыз көже",
+                gameAudaryspak: "🐎 Аударыспақ", gameKyzquu: "🏇 Қыз қуу", gameArkan: "➰ Арқан тартыс",
+                gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
+                catTools: "🛠 Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
                 
-                labelMode: "РЕЖИМ", optPve: "ойыншы vs ЖИ", optPvp: "ойыншы vs ойыншы",
-                labelPlayers: "ОЙЫНШЫЛАР", labelTimer: "УАҚЫТ",
+                labelMode: "РЕЖИМ", optPve: "ойыншы vs ЖИ", optMixed: "аралас (ойыншылар + ЖИ)", optPvp: "ойыншы vs ойыншы",
+                labelPlayers: "ОЙЫНШЫЛАР", labelTimer: "УАҚЫТ", labelTimerSec: "УАҚЫТ (СЕК, 5–120)", labelPhaseTimer: "1-КЕЗЕҢ (СЕК, 10–120)", labelArrows: "ЖЕБЕ САНЫ",
                 optEasy: "6 сек", optMedium: "5 сек", optHard: "4 сек", optImpossible: "3 сек",
                 comingSoon: "бұл жерге тағы бірдеңе ойлап табармын",
                 step1: "<b>1-қадам:</b> Тапсырманы көшіріп, оны сабақ материалымен бірге ChatGPT, Яндекс Алиса немесе Gemini-ге жіберіңіз.",
                 promptText: 'Сен кәсіби мұғалімсің. Менің мәтінім бойынша 30 тест сұрағын құрастыр. Жауап форматы - ҚАТАҢ түрде валидті JSON массиві, артық сөздерсіз және маркдаунсыз. Құрылымы: {"q": "Сұрақ", "correct": "Дұрыс", "wrong": ["Қате 1", "Қате 2", "Қате 3"]}. Сабақ мәтіні: [МӘТІНДІ ЕНГІЗІҢІЗ]',
+                promptTextKoje: 'Сен кәсіби мұғалімсің. Наурыз көже дайындаудың 7 кезеңіне арнап менің мәтінім бойынша 7 (немесе одан көп) тест сұрағын құрастыр. Жауап форматы - ҚАТАҢ түрде валидті JSON массиві, артық сөздерсіз және маркдаунсыз. Құрылымы: {"q": "Сұрақ", "correct": "Дұрыс", "wrong": ["Қате 1", "Қате 2", "Қате 3"]}. Сабақ мәтіні: [МӘТІНДІ ЕНГІЗІҢІЗ]',
+                kojeSetupNote: "🍲 «Наурыз көже» режимі: дайындаудың 7 кезеңі. Өз тестіңізді енгізіңіз немесе стандартты сұрақтар үшін бос қалдырыңыз.",
+                koiSetupNote: "🐑 «Қой көтеру» режимі: 1-кезең — жылдамдыққа қарай қуат жинау (+15/+10/+5), 2-кезең — құны 1, 2, 3... артатын отырып-тұру.",
                 step2: "<b>2-қадам:</b> ЖИ жауабын көшіріп, осында енгізіңіз және ойынға жүктеңіз.",
                 btnCopy: "ЖИ үшін тапсырманы көшіру", btnSave: "Сақтау және ойынға өту"
             },
             en: {
-                navTitle: "Games of the Great Steppe", menuHome: "🏠 Home", catGames: "National Games",
-                gameArkan: "➰ Arkan Tartys (Tug of War)", gameBaige: "🐎 Baige (Horse Racing)",
-                gameAsyk: "🦴 Asyk Atu", gameKyzquu: "🏇 Kyz Quu (Catch the Girl)", gameDombra: "🪕 Dómbyrashy (Solo)", gameYurt: "⛺ Kiiz Ui (Build a Yurt)",
-                catTools: "Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
+                navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Home",
+                catSolo: "👤 Solo", catDuo: "👥 2 Players", catQuad: "🏆 Up to 4",
+                gameDombra: "🪕 Dómbyrashy", gameYurt: "⛺ Kiiz Ui (Yurt)", gameKoje: "🍲 Nauryz Koje",
+                gameAudaryspak: "🐎 Audaryspak", gameKyzquu: "🏇 Kyz Quu", gameArkan: "➰ Arkan Tartys",
+                gameBaige: "🐎 Baige", gameSadak: "🏹 Sadak Atu", gameAsyk: "🦴 Asyk Atu", gameBagana: "🪜 Pole Climb", gameKoi: "🐑 Qoi Koteru",
+                catTools: "🛠 Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
                 
-                labelMode: "MODE", optPve: "player vs AI", optPvp: "player vs player",
-                labelPlayers: "PLAYERS", labelTimer: "TIMER",
+                labelMode: "MODE", optPve: "player vs AI", optMixed: "mixed (players + AI)", optPvp: "player vs player",
+                labelPlayers: "PLAYERS", labelTimer: "TIMER", labelTimerSec: "TIMER (SEC, 5–120)", labelPhaseTimer: "PHASE 1 (SEC, 10–120)", labelArrows: "ARROWS",
                 optEasy: "6 sec", optMedium: "5 sec", optHard: "4 sec", optImpossible: "3 sec",
                 comingSoon: "I'll figure something out for this later",
                 step1: "<b>Step 1:</b> Copy the prompt and send it to ChatGPT, Yandex Alice, or Gemini along with your lesson material.",
                 promptText: 'You are a professional teacher. Create 30 test questions based on my text. The response format must be STRICTLY a valid JSON array, without extra words and without markdown. Structure: {"q": "Question", "correct": "Correct", "wrong": ["Wrong 1", "Wrong 2", "Wrong 3"]}. Lesson text: [INSERT TEXT]',
+                promptTextKoje: 'You are a professional teacher. Create 7 (or more) test questions based on my text for the 7 stages of Nauryz Koje cooking. The response format must be STRICTLY a valid JSON array, without extra words and without markdown. Structure: {"q": "Question", "correct": "Correct", "wrong": ["Wrong 1", "Wrong 2", "Wrong 3"]}. Lesson text: [INSERT TEXT]',
+                kojeSetupNote: "🍲 Nauryz Koje mode: 7 sequential cooking stages. Paste your test or leave blank to use built-in questions.",
+                koiSetupNote: "🐑 Qoi Koteru mode: Phase 1 — earn energy within timer (+15/+10/+5), Phase 2 — squats costing 1, 2, 3...",
                 step2: "<b>Step 2:</b> Copy the AI's response, paste it here, and load it into the game.",
                 btnCopy: "Copy AI prompt", btnSave: "Save and start game"
             }
@@ -190,6 +233,70 @@
 
                 // Таймер для домбры не нужен, скрываем третий блок
                 document.getElementById('group-param-3').style.display = 'none';
+            } else if (currentGame === 'sadak') {
+                if (window.app && typeof app.initSettings === 'function') {
+                    app.initSettings();
+                }
+                const lbl3 = document.getElementById('label-param-3');
+                if (lbl3) lbl3.setAttribute('data-i18n', 'labelTimerSec');
+                setLanguage(savedLang);
+
+                const sel4 = document.getElementById('select-param-4');
+                const savedShots = localStorage.getItem('sadak_shots');
+                if (sel4 && savedShots) sel4.value = savedShots;
+
+                const sel3 = document.getElementById('select-param-3');
+                const secInput = document.getElementById('input-sadak-seconds');
+                if (sel3) sel3.style.display = 'none';
+                if (secInput) {
+                    secInput.style.display = 'block';
+                    secInput.value = sanitizeSadakSeconds(localStorage.getItem('sadak_seconds'));
+                    secInput.addEventListener('blur', () => {
+                        secInput.value = sanitizeSadakSeconds(secInput.value);
+                    });
+                }
+                document.getElementById('group-param-2').style.display = 'flex';
+                document.getElementById('group-param-3').style.display = 'flex';
+                document.getElementById('group-param-4').style.display = 'flex';
+            } else if (currentGame === 'koje') {
+                if (window.app && typeof app.initSettings === 'function') {
+                    app.initSettings();
+                }
+                document.getElementById('group-param-1').style.display = 'none';
+                document.getElementById('group-param-2').style.display = 'none';
+                document.getElementById('group-param-3').style.display = 'none';
+                document.getElementById('group-param-4').style.display = 'none';
+                const promptEl = document.getElementById('prompt-to-copy');
+                if (promptEl) promptEl.setAttribute('data-i18n-val', 'promptTextKoje');
+                const noteEl = document.querySelector('[data-i18n="comingSoon"]');
+                if (noteEl) noteEl.setAttribute('data-i18n', 'kojeSetupNote');
+                setLanguage(savedLang);
+            } else if (currentGame === 'koi') {
+                if (window.app && typeof app.initSettings === 'function') {
+                    app.initSettings();
+                }
+                const lbl3 = document.getElementById('label-param-3');
+                if (lbl3) lbl3.setAttribute('data-i18n', 'labelPhaseTimer');
+                const noteEl = document.querySelector('[data-i18n="comingSoon"]');
+                if (noteEl) noteEl.setAttribute('data-i18n', 'koiSetupNote');
+                setLanguage(savedLang);
+
+                const sel3 = document.getElementById('select-param-3');
+                const secInput = document.getElementById('input-sadak-seconds');
+                if (sel3) sel3.style.display = 'none';
+                if (secInput) {
+                    secInput.style.display = 'block';
+                    secInput.min = '10';
+                    secInput.max = '120';
+                    secInput.placeholder = '30';
+                    secInput.value = sanitizeKoiSeconds(localStorage.getItem('koi_seconds'));
+                    secInput.addEventListener('blur', () => {
+                        secInput.value = sanitizeKoiSeconds(secInput.value);
+                    });
+                }
+                document.getElementById('group-param-2').style.display = 'flex';
+                document.getElementById('group-param-3').style.display = 'flex';
+                document.getElementById('group-param-4').style.display = 'none';
             } else {
                 // Стандартная инициализация селекторов для остальных игр (через app.js)
                 if (window.app && typeof app.initSettings === 'function') {
@@ -222,6 +329,22 @@
             document.getElementById('dark-overlay').classList.toggle('active');
         }
 
+        function sanitizeSadakSeconds(rawVal) {
+            const parsed = parseInt(String(rawVal === undefined || rawVal === null ? '' : rawVal).trim(), 10);
+            if (!Number.isFinite(parsed) || parsed < 5 || parsed > 120) {
+                return 15;
+            }
+            return parsed;
+        }
+
+        function sanitizeKoiSeconds(rawVal) {
+            const parsed = parseInt(String(rawVal === undefined || rawVal === null ? '' : rawVal).trim(), 10);
+            if (!Number.isFinite(parsed) || parsed < 10 || parsed > 120) {
+                return 30;
+            }
+            return parsed;
+        }
+
         // Кнопка сохранения и перехода в игру
         function launchGame() {
             let rawText = document.getElementById('ai-json-result').value.trim();
@@ -251,6 +374,19 @@
                 // Переходим на игровой файл домбры
                 window.location.href = 'dombra.html';
             } else {
+                if (currentGame === 'sadak') {
+                    const sel4 = document.getElementById('select-param-4');
+                    if (sel4) localStorage.setItem('sadak_shots', sel4.value);
+                    const secInput = document.getElementById('input-sadak-seconds');
+                    const safeSec = sanitizeSadakSeconds(secInput ? secInput.value : '');
+                    if (secInput) secInput.value = safeSec;
+                    localStorage.setItem('sadak_seconds', String(safeSec));
+                } else if (currentGame === 'koi') {
+                    const secInput = document.getElementById('input-sadak-seconds');
+                    const safeSec = sanitizeKoiSeconds(secInput ? secInput.value : '');
+                    if (secInput) secInput.value = safeSec;
+                    localStorage.setItem('koi_seconds', String(safeSec));
+                }
                 // Переход для остальных игр через штатный метод app.js
                 if (window.app && typeof app.saveSettings === 'function') {
                     app.saveSettings();
@@ -271,5 +407,6 @@
             alert('Промпт скопирован!');
         }
     </script>
+    <script src="sidebar.js"></script>
 </body>
 </html>

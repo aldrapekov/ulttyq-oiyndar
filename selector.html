@@ -52,20 +52,36 @@
 
     <nav class="sidebar" id="sidebar">
         <button class="close-sidebar" onclick="toggleSidebar()">✖</button>
-        
-        <a class="sidebar-item" href="index.html" style="color: #8e24aa; border-bottom: 2px solid #eee; margin-bottom: 10px;" data-i18n="menuHome">🏠 Басты бет / Главная</a>
+        <a class="sidebar-item" href="index.html" style="color: #8e24aa;" data-i18n="menuHome">🏠 Басты бет / Главная</a>
 
-        <div class="sidebar-category" data-i18n="catGames">Ұлттық ойындар / Игры</div>
-        <a class="sidebar-item" href="menu.html?game=arkan" data-i18n="gameArkan">➰ Арқан Тартыс</a>
-        <a class="sidebar-item" href="menu.html?game=baige" data-i18n="gameBaige">🐎 Бәйге</a>
-        <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық Ату</a>
-        <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
-        <a class="sidebar-item" href="menu.html?game=dombra" style="color: #00B1C1;" data-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
-        <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+        <div class="sidebar-category"><span data-i18n="catSolo">👤 На одного</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=dombra" data-i18n="gameDombra">🪕 Домбырашы</a>
+            <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+            <a class="sidebar-item" href="menu.html?game=koje" data-i18n="gameKoje">🍲 Наурыз көже</a>
+        </div>
 
-        <div class="sidebar-category" style="margin-top: 20px;" data-i18n="catTools">Құралдар / Инструменты</div>
-        <a class="sidebar-item" href="selector.html" data-i18n="toolRandom">📷 Случайный ученик</a>
-        <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
+        <div class="sidebar-category"><span data-i18n="catDuo">👥 На двоих</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=audaryspak" data-i18n="gameAudaryspak">🐎 Аударыспақ</a>
+            <a class="sidebar-item" href="menu.html?game=kyzquu" data-i18n="gameKyzquu">🏇 Қыз қуу</a>
+            <a class="sidebar-item" href="menu.html?game=arkan" data-i18n="gameArkan">➰ Арқан тартыс</a>
+        </div>
+
+        <div class="sidebar-category"><span data-i18n="catQuad">🏆 До 4 игроков</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=baige" data-i18n="gameBaige">🐎 Бәйге</a>
+            <a class="sidebar-item" href="menu.html?game=sadak" data-i18n="gameSadak">🏹 Садақ ату</a>
+            <a class="sidebar-item" href="menu.html?game=asyk" data-i18n="gameAsyk">🦴 Асық ату</a>
+            <a class="sidebar-item" href="menu.html?game=bagana" data-i18n="gameBagana">🪜 Бағанаға өрмелеу</a>
+            <a class="sidebar-item" href="menu.html?game=koi" data-i18n="gameKoi">🐑 Қой көтеру</a>
+        </div>
+
+        <div class="sidebar-category"><span data-i18n="catTools">🛠 Инструменты</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="selector.html" data-i18n="toolRandom">📷 Случайный ученик</a>
+            <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-i18n="toolTraining">🎯 Тренинг</a>
+        </div>
     </nav>
 
     <!-- РАБОЧАЯ ОБЛАСТЬ ПОД ШАПКОЙ -->
@@ -97,10 +113,12 @@
 <script>
     const translations = {
         ru: {
-            navTitle: "Úly Dala Oıyndary", menuHome: "🏠 Главная", catGames: "Игры",
-            gameArkan: "➰ Арқан Тартыс (Перетягивание каната)", gameBaige: "🐎 Бәйге (Скачки)",
-            gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу (Догони девушку)", gameDombra: "🪕 Домбырашы (Одиночная)", gameYurt: "⛺ Киіз үй (Сборка юрты)",
-            catTools: "Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
+            navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Главная",
+            catSolo: "👤 На одного", catDuo: "👥 На двоих", catQuad: "🏆 До 4 игроков",
+            gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Сборка юрты)", gameKoje: "🍲 Наурыз көже",
+            gameAudaryspak: "🐎 Аударыспақ", gameKyzquu: "🏇 Қыз қуу", gameArkan: "➰ Арқан тартыс",
+            gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
+            catTools: "🛠 Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
             
             title: "Выбор случайного ученика",
             desc: "Нажмите кнопку, загрузится нейросеть, затем учитель направит камеру на класс.<br>Ученик будет выбран автоматически.",
@@ -112,9 +130,12 @@
             errNoFace: "❌ Ученики не найдены. Попробуйте еще раз."
         },
         kk: {
-            navTitle: "Ұлы Дала Ойындары", menuHome: "🏠 Басты бет", catGames: "Ұлттық ойындар",
-            gameArkan: "➰ Арқан Тартыс", gameBaige: "🐎 Бәйге", gameAsyk: "🦴 Асық Ату", gameKyzquu: "🏇 Қыз қуу", gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Құрастыру)",
-            catTools: "Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
+            navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Басты бет",
+            catSolo: "👤 Бір ойыншыға", catDuo: "👥 Екі ойыншыға", catQuad: "🏆 4 ойыншыға дейін",
+            gameDombra: "🪕 Домбырашы", gameYurt: "⛺ Киіз үй (Құрастыру)", gameKoje: "🍲 Наурыз көже",
+            gameAudaryspak: "🐎 Аударыспақ", gameKyzquu: "🏇 Қыз қуу", gameArkan: "➰ Арқан тартыс",
+            gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
+            catTools: "🛠 Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
             
             title: "Кездейсоқ оқушыны таңдау",
             desc: "Түймені басыңыз, нейрожелі жүктеледі, содан кейін мұғалім камераны сыныпқа бағыттайды.<br>Оқушы автоматты түрде таңдалады.",
@@ -126,10 +147,12 @@
             errNoFace: "❌ Оқушылар табылмады. Қайталап көріңіз."
         },
         en: {
-            navTitle: "Games of the Great Steppe", menuHome: "🏠 Home", catGames: "National Games",
-            gameArkan: "➰ Arkan Tartys (Tug of War)", gameBaige: "🐎 Baige (Horse Racing)",
-            gameAsyk: "🦴 Asyk Atu", gameKyzquu: "🏇 Kyz Quu (Catch the Girl)", gameDombra: "🪕 Dómbyrashy (Solo)", gameYurt: "⛺ Kiiz Ui (Build a Yurt)",
-            catTools: "Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
+            navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Home",
+            catSolo: "👤 Solo", catDuo: "👥 2 Players", catQuad: "🏆 Up to 4",
+            gameDombra: "🪕 Dómbyrashy", gameYurt: "⛺ Kiiz Ui (Yurt)", gameKoje: "🍲 Nauryz Koje",
+            gameAudaryspak: "🐎 Audaryspak", gameKyzquu: "🏇 Kyz Quu", gameArkan: "➰ Arkan Tartys",
+            gameBaige: "🐎 Baige", gameSadak: "🏹 Sadak Atu", gameAsyk: "🦴 Asyk Atu", gameBagana: "🪜 Pole Climb", gameKoi: "🐑 Qoi Koteru",
+            catTools: "🛠 Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
             
             title: "Random Student Selector",
             desc: "Click the button to load the neural network, then point the camera at the class.<br>A student will be selected automatically.",
@@ -384,5 +407,6 @@
         }
     };
 </script>
+<script src="sidebar.js"></script>
 </body>
 </html>

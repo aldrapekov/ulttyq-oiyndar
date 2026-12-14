@@ -83,6 +83,7 @@
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
             alpha: false,
+            preserveDrawingBuffer: true,
             powerPreference: 'high-performance'
         });
         // Cap DPR to 2 for smooth performance on school PCs
@@ -495,57 +496,88 @@
         rider.position.set(-0.05, 1.14, 0);
         bodyGroup.add(rider);
 
+        // Rider upper torso & arms articulated for riding & Audaryspak grappling
+        const riderUpper = new THREE.Group();
+        riderUpper.position.set(0, 0.12, 0);
+        rider.add(riderUpper);
+
         const riderTorso = makeExtruded((s) => {
-            s.moveTo(-0.18, 0);
-            s.lineTo(0.18, 0);
-            s.lineTo(0.22, 0.56);
-            s.lineTo(-0.20, 0.56);
+            s.moveTo(-0.18, -0.12);
+            s.lineTo(0.18, -0.12);
+            s.lineTo(0.22, 0.44);
+            s.lineTo(-0.20, 0.44);
             s.closePath();
         }, 0.28, 0.05, accentMat);
-        rider.add(riderTorso);
+        riderUpper.add(riderTorso);
 
         const belt = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.38), goldMat);
-        belt.position.y = 0.14;
-        rider.add(belt);
+        belt.position.y = 0.02;
+        riderUpper.add(belt);
 
         const riderHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), skinMat);
-        riderHead.position.set(0.02, 0.74, 0);
+        riderHead.position.set(0.02, 0.62, 0);
         riderHead.castShadow = true;
-        rider.add(riderHead);
+        riderUpper.add(riderHead);
 
-        // Rider arm reaching forward toward reins
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.10, 0.10), accentMat);
-        arm.position.set(0.24, 0.44, 0.14);
-        arm.rotation.z = -0.25;
-        rider.add(arm);
+        const makeRiderArm = (zOff) => {
+            const shoulder = new THREE.Group();
+            shoulder.position.set(0.04, 0.36, zOff);
+            const armMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.10, 0.10), accentMat);
+            armMesh.position.set(0.18, 0, 0);
+            const handMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.065, 0), skinMat);
+            handMesh.position.set(0.37, 0, 0);
+            shoulder.add(armMesh, handMesh);
+            riderUpper.add(shoulder);
+            return shoulder;
+        };
+        const armL = makeRiderArm(0.16);
+        armL.rotation.z = -0.25;
+        const armR = makeRiderArm(-0.16);
+        armR.rotation.z = -0.25;
 
-        // Traditional Kazakh headwear
+        // Traditional Kazakh headwear attached to riderUpper so head & cap move together
         let scarf = null;
         if (cfg.isGirl) {
-            // Saukele / tall conical festive cap + feather (үкі)
             const saukele = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.46, 6), accentMat);
-            saukele.position.set(0.0, 1.04, 0);
+            saukele.position.set(0.0, 0.92, 0);
             const band = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.20, 0.07, 6), goldMat);
-            band.position.set(0.0, 0.85, 0);
+            band.position.set(0.0, 0.73, 0);
             const feather = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 4), whiteMat);
-            feather.position.set(-0.04, 1.32, 0);
+            feather.position.set(-0.04, 1.20, 0);
             feather.rotation.z = 0.25;
             scarf = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.04), goldMat);
-            scarf.position.set(-0.24, 0.76, 0);
-            rider.add(saukele, band, feather, scarf);
+            scarf.position.set(-0.24, 0.64, 0);
+            riderUpper.add(saukele, band, feather, scarf);
         } else {
-            // Tymak / Borik fur-trimmed hat
             const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.10, 6), maneMat);
-            hatBrim.position.set(0.02, 0.88, 0);
+            hatBrim.position.set(0.02, 0.76, 0);
             const hatCrown = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.28, 6), accentMat);
-            hatCrown.position.set(0.02, 1.04, 0);
-            rider.add(hatBrim, hatCrown);
+            hatCrown.position.set(0.02, 0.92, 0);
+            riderUpper.add(hatBrim, hatCrown);
+        }
+
+        function updateStance(t, effort) {
+            const e = effort || 0;
+            // Upright grounded horse stance with lively breathing, hoof shift & neck toss
+            legs.fl.hip.rotation.z = Math.sin(t * 2.2) * (0.07 + e * 0.12);
+            legs.fl.knee.rotation.z = Math.max(0, Math.sin(t * 2.2)) * (0.12 + e * 0.15);
+            legs.fr.hip.rotation.z = Math.sin(t * 2.2 + 1.4) * (0.06 + e * 0.10);
+            legs.fr.knee.rotation.z = 0;
+            legs.bl.hip.rotation.z = Math.sin(t * 2.0 + 2.4) * 0.05;
+            legs.bl.knee.rotation.z = 0;
+            legs.br.hip.rotation.z = Math.sin(t * 2.0 + 0.7) * 0.05;
+            legs.br.knee.rotation.z = 0;
+
+            bodyGroup.position.y = Math.sin(t * 3.4) * (0.022 + e * 0.025);
+            bodyGroup.rotation.z = Math.sin(t * 2.6) * (0.025 + e * 0.03);
+            bodyGroup.rotation.x = 0;
+            neckPivot.rotation.z = -0.06 + Math.sin(t * 3.1) * (0.11 + e * 0.10);
+            tailPivot.rotation.z = 0.15 + Math.sin(t * 4.5) * 0.20;
         }
 
         function updateGallop(phase, dashStrength) {
             const p = phase;
             const stride = 0.72 + dashStrength * 0.28;
-            // Realistic asymmetric 4-beat gallop
             legs.fl.hip.rotation.z = Math.sin(p) * stride;
             legs.fl.knee.rotation.z = Math.max(0, -Math.cos(p)) * 0.85;
 
@@ -568,7 +600,7 @@
             }
         }
 
-        return { root, updateGallop };
+        return { root, bodyGroup, rider, riderUpper, armL, armR, updateGallop, updateStance };
     }
 
     /**
@@ -1157,46 +1189,61 @@
        ========================================================================= */
     const AsykScene = {
         _ctx: null,
-        init(container) {
+        init(container, playerCount) {
             if (!container || !global.THREE) return;
             this.dispose();
             container.innerHTML = '';
 
+            const count = clamp(parseInt(playerCount || 2, 10) || 2, 2, 4);
             const renderer = createRenderer(container);
             const scene = createBaseScene(0xa8dcff);
             const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 80);
-            camera.position.set(0, 4.4, 9.2);
+            const baseCamY = count <= 2 ? 4.4 : (count === 3 ? 4.8 : 5.2);
+            const baseCamZ = count <= 2 ? 9.2 : (count === 3 ? 10.2 : 11.2);
+            camera.position.set(0, baseCamY, baseCamZ);
             camera.lookAt(0, 0.4, -0.2);
 
             const landscape = buildSteppeLandscape(scene, {
                 yurtPositions: [{ x: 0, y: 0, z: -8.5, scale: 0.95 }]
             });
 
-            // Traditional felt mat (текемет)
-            const matBase = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.10, 4.2), mat(PALETTE.feltMat));
+            // Traditional felt mat (текемет) scaled to 2-4 player lanes
+            const matW = count === 2 ? 6.8 : (count === 3 ? 8.8 : 10.6);
+            const matBase = new THREE.Mesh(new THREE.BoxGeometry(matW, 0.10, 4.2), mat(PALETTE.feltMat));
             matBase.position.set(0, 0.05, 0.2);
             matBase.receiveShadow = true;
-            const matBorder = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.06, 4.5), mat(PALETTE.feltBorder));
+            const matBorder = new THREE.Mesh(new THREE.BoxGeometry(matW + 0.3, 0.06, 4.5), mat(PALETTE.feltBorder));
             matBorder.position.set(0, 0.03, 0.2);
             scene.add(matBorder, matBase);
 
-            // Center line on felt mat
-            const midLine = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 3.8), mat(PALETTE.gold));
-            midLine.position.set(0, 0.06, 0.2);
-            scene.add(midLine);
+            // Lane divider lines on felt mat
+            for (let d = 1; d < count; d++) {
+                const dx = -matW * 0.5 + (d / count) * matW;
+                const divLine = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 3.8), mat(PALETTE.gold));
+                divLine.position.set(dx, 0.06, 0.2);
+                scene.add(divLine);
+            }
 
-            // Build 10 standing target Asyks for each side (Side 1 left-back, Side 2 right-back)
-            const targets = { 1: [], 2: [] };
-            for (let side = 1; side <= 2; side++) {
-                const sideSign = side === 1 ? -1 : 1;
-                const accent = side === 1 ? PALETTE.blue : PALETTE.red;
+            const sideColors = [PALETTE.blue, PALETTE.red, PALETTE.green, PALETTE.orange];
+            const colStep = count === 2 ? 0.48 : (count === 3 ? 0.44 : 0.40);
+            const targetScale = count === 2 ? 0.55 : (count === 3 ? 0.50 : 0.46);
+
+            const targets = {};
+            const sakas = {};
+            const sakaStarts = {};
+
+            for (let side = 1; side <= count; side++) {
+                const laneCx = -matW * 0.5 + ((side - 0.5) / count) * matW;
+                const accent = sideColors[(side - 1) % sideColors.length];
+                targets[side] = [];
+
                 for (let k = 0; k < 10; k++) {
                     const col = k % 5;
                     const row = Math.floor(k / 5);
-                    const tx = sideSign * (1.05 + col * 0.48);
+                    const tx = laneCx + (col - 2) * colStep;
                     const tz = -0.75 + row * 0.65;
                     const m = buildAsykMesh(accent, false);
-                    m.scale.setScalar(0.55);
+                    m.scale.setScalar(targetScale);
                     m.position.set(tx, 0.30, tz);
                     scene.add(m);
                     targets[side].push({
@@ -1208,16 +1255,14 @@
                         animating: false
                     });
                 }
-            }
 
-            // Shooter Saka Asyk
-            const sakaBlue = buildAsykMesh(PALETTE.blue, true);
-            const sakaRed = buildAsykMesh(PALETTE.red, true);
-            sakaBlue.scale.setScalar(0.75);
-            sakaRed.scale.setScalar(0.75);
-            sakaBlue.position.set(-2.1, 0.36, 1.75);
-            sakaRed.position.set(2.1, 0.36, 1.75);
-            scene.add(sakaBlue, sakaRed);
+                const saka = buildAsykMesh(accent, true);
+                saka.scale.setScalar(count <= 2 ? 0.75 : 0.68);
+                saka.position.set(laneCx, 0.36, 1.75);
+                scene.add(saka);
+                sakas[side] = saka;
+                sakaStarts[side] = laneCx;
+            }
 
             const dust = createDustPool(scene, 14);
 
@@ -1255,8 +1300,13 @@
             wheelTarget.addEventListener('wheel', onWheel, { passive: false });
 
             const ctx = {
+                playerCount: count,
+                targetScale,
+                baseCamDy: baseCamY - 0.4,
+                baseCamDz: baseCamZ + 0.2,
                 targets,
-                sakas: { 1: sakaBlue, 2: sakaRed },
+                sakas,
+                sakaStarts,
                 activeThrows,
                 dust,
                 zoom: 1.0,
@@ -1282,18 +1332,18 @@
 
                 const zoomAlpha = 1 - Math.pow(0.0005, dt);
                 ctx.zoom = lerp(ctx.zoom, ctx.targetZoom, zoomAlpha);
-                camera.position.set(0, 0.4 + 4.0 / ctx.zoom, -0.2 + 9.4 / ctx.zoom);
+                camera.position.set(0, 0.4 + ctx.baseCamDy / ctx.zoom, -0.2 + ctx.baseCamDz / ctx.zoom);
                 camera.lookAt(0, 0.4, -0.2);
 
                 // Idle gentle bob on waiting Sakas
-                [1, 2].forEach((side) => {
+                for (let side = 1; side <= ctx.playerCount; side++) {
                     const isFlying = activeThrows.some((t) => t.side === side);
                     if (!isFlying) {
                         const s = ctx.sakas[side];
-                        s.rotation.y += dt * 1.4 * (side === 1 ? 1 : -1);
+                        s.rotation.y += dt * 1.4 * (side % 2 === 1 ? 1 : -1);
                         s.position.y = 0.36 + Math.sin(now * 0.004 + side) * 0.04;
                     }
-                });
+                }
 
                 // Update flying Sakas (arc, spin, impact, bounce)
                 for (let i = activeThrows.length - 1; i >= 0; i--) {
@@ -1359,7 +1409,7 @@
                 }
 
                 // Update knocked target physics
-                [1, 2].forEach((side) => {
+                for (let side = 1; side <= ctx.playerCount; side++) {
                     targets[side].forEach((tg) => {
                         if (!tg.animating) return;
                         tg.mesh.position.x += tg.vx * dt;
@@ -1376,11 +1426,11 @@
                             if (tg.vy < 0.3) {
                                 tg.animating = false;
                                 tg.mesh.rotation.set(Math.PI / 2, 0.6, 0.4);
-                                tg.mesh.scale.setScalar(0.42);
+                                tg.mesh.scale.setScalar(ctx.targetScale * 0.78);
                             }
                         }
                     });
-                });
+                }
 
                 renderer.render(scene, camera);
                 rafId = requestAnimationFrame(tick);
@@ -1390,25 +1440,24 @@
         reset() {
             if (!this._ctx) return;
             this._ctx.activeThrows.length = 0;
-            [1, 2].forEach((side) => {
+            for (let side = 1; side <= this._ctx.playerCount; side++) {
                 this._ctx.targets[side].forEach((tg) => {
                     tg.hit = false;
                     tg.animating = false;
                     tg.mesh.position.set(tg.baseX, tg.baseY, tg.baseZ);
                     tg.mesh.rotation.set(0, 0, 0);
-                    tg.mesh.scale.setScalar(0.55);
+                    tg.mesh.scale.setScalar(this._ctx.targetScale);
                 });
-            });
+            }
         },
         throwAsyk(side, isHit, targetIndex) {
-            if (!this._ctx) return;
-            const sideSign = side === 1 ? -1 : 1;
-            const startX = sideSign * 2.1;
+            if (!this._ctx || !this._ctx.targets[side]) return;
+            const startX = this._ctx.sakaStarts[side] || 0;
             const startZ = 1.75;
             const list = this._ctx.targets[side];
             const tg = isHit && list[targetIndex] ? list[targetIndex] : null;
-            const endX = tg ? tg.baseX : sideSign * 0.65;
-            const endZ = tg ? tg.baseZ : -1.3;
+            const endX = tg ? tg.baseX : startX + (side % 2 === 1 ? 0.35 : -0.35);
+            const endZ = tg ? tg.baseZ : -1.35;
 
             this._ctx.activeThrows.push({
                 side,
@@ -2222,39 +2271,75 @@
             carryAnchor.add(carryBox, carryGold);
             carryAnchor.visible = false;
 
-            // Thought bubble above craftsman when thinking on wrong answer
-            const thoughtBubble = new THREE.Group();
-            thoughtBubble.position.set(0, 2.05, 0.15);
-            const cloudWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), cloudWhiteMat);
-            puff1.position.set(0.05, -0.34, 0);
-            const puff2 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), cloudWhiteMat);
-            puff2.position.set(0.12, -0.16, 0);
-            const mainCloudA = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), cloudWhiteMat);
-            mainCloudA.scale.set(1.45, 0.95, 0.55);
-            mainCloudA.position.set(0.18, 0.18, 0);
-            const mainCloudB = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), cloudWhiteMat);
-            mainCloudB.scale.set(1.2, 0.9, 0.55);
-            mainCloudB.position.set(-0.08, 0.16, 0);
-            const mainCloudC = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), cloudWhiteMat);
-            mainCloudC.scale.set(1.2, 0.9, 0.55);
-            mainCloudC.position.set(0.42, 0.14, 0);
+            // Elder Aksakal appearing on wrong answer to give warm advice / blessing (бата)
+            const elderGroup = new THREE.Group();
+            const elderPos = new THREE.Vector3(-2.75, 0.08, 2.15);
+            elderGroup.position.copy(elderPos);
+            elderGroup.rotation.y = -Math.PI * 0.62; // Faces young builder at (-3.8, 1.35)
+            elderGroup.visible = false;
+            scene.add(elderGroup);
 
-            // Bold "?" inside thought bubble
-            const qMat = new THREE.MeshBasicMaterial({ color: PALETTE.red });
-            const qTop = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.07, 0.08), qMat);
-            qTop.position.set(0.18, 0.30, 0.22);
-            const qRight = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.08), qMat);
-            qRight.position.set(0.25, 0.24, 0.22);
-            const qMid = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.08), qMat);
-            qMid.position.set(0.21, 0.18, 0.22);
-            const qStem = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.10, 0.08), qMat);
-            qStem.position.set(0.18, 0.14, 0.22);
-            const qDot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), qMat);
-            qDot.position.set(0.18, 0.03, 0.22);
-            thoughtBubble.add(puff1, puff2, mainCloudA, mainCloudB, mainCloudC, qTop, qRight, qMid, qStem, qDot);
+            const elderRobeMat = mat(0xf7f3e8, { roughness: 0.72 });
+            const elderBrimMat = mat(0x2d3748, { roughness: 0.8 });
+            const beardMat = mat(0xf8fafc, { roughness: 0.85 });
+
+            const elderCoat = makeExtruded((s) => {
+                s.moveTo(-0.32, 0);
+                s.lineTo(0.32, 0);
+                s.lineTo(0.24, 1.24);
+                s.lineTo(-0.24, 1.24);
+                s.closePath();
+            }, 0.34, 0.06, elderRobeMat);
+            elderCoat.castShadow = true;
+            const elderTrim = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.18, 0.40), goldMat);
+            elderTrim.position.y = 0.60;
+            const elderSash = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.10, 0.40), goldMat);
+            elderSash.position.y = 0.72;
+            elderGroup.add(elderCoat, elderTrim, elderSash);
+
+            const elderHeadGroup = new THREE.Group();
+            elderHeadGroup.position.set(0, 1.44, 0.02);
+            elderGroup.add(elderHeadGroup);
+            const elderHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.21, 0), skinMat);
+            elderHead.castShadow = true;
+            const elderBeard = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 6), beardMat);
+            elderBeard.rotation.x = Math.PI;
+            elderBeard.position.set(0, -0.18, 0.14);
+            const elderBrows = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.08), beardMat);
+            elderBrows.position.set(0, 0.07, 0.18);
+            const qalpaqBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.10, 8), elderBrimMat);
+            qalpaqBrim.position.y = 0.14;
+            const qalpaqCrown = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.40, 6), elderRobeMat);
+            qalpaqCrown.position.y = 0.36;
+            const qalpaqBand = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 8), goldMat);
+            qalpaqBand.position.y = 0.20;
+            elderHeadGroup.add(elderHead, elderBeard, elderBrows, qalpaqBrim, qalpaqCrown, qalpaqBand);
+
+            const elderArmL = new THREE.Group();
+            elderArmL.position.set(-0.31, 1.15, 0);
+            const eArmMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), elderRobeMat);
+            eArmMeshL.position.y = -0.20;
+            const eHandL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), skinMat);
+            eHandL.position.y = -0.45;
+            const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 1.55, 6), mat(PALETTE.woodDark));
+            staff.position.set(0, -0.35, 0.14);
+            const staffKnob = new THREE.Mesh(new THREE.DodecahedronGeometry(0.07, 0), goldMat);
+            staffKnob.position.set(0, 0.44, 0.14);
+            elderArmL.add(eArmMeshL, eHandL, staff, staffKnob);
+            elderGroup.add(elderArmL);
+
+            const elderArmR = new THREE.Group();
+            elderArmR.position.set(0.31, 1.15, 0);
+            const eArmMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), elderRobeMat);
+            eArmMeshR.position.y = -0.20;
+            const eHandR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), skinMat);
+            eHandR.position.y = -0.45;
+            elderArmR.add(eArmMeshR, eHandR);
+            elderGroup.add(elderArmR);
+
+            // Keep invisible dummy placeholder reference clean (no "?" bubble on wrong answer)
+            const thoughtBubble = new THREE.Group();
             thoughtBubble.visible = false;
-            craftsman.add(thoughtBubble);
 
             const resize = () => {
                 const w = container.clientWidth || 600;
@@ -2343,9 +2428,9 @@
                     smokePuffs.forEach((sp) => { sp.mesh.visible = false; });
                 }
 
-                // Craftsman state machine: carrying vs thinking vs idle
+                // Craftsman & Aksakal Elder state machine
                 if (ctx.carryActive) {
-                    thoughtBubble.visible = false;
+                    elderGroup.visible = false;
                     ctx.carryTimer += dt;
                     if (ctx.carryPhase === 'toYurt') {
                         const u = clamp(ctx.carryTimer / 0.48, 0, 1);
@@ -2399,20 +2484,27 @@
                 } else if (ctx.thinkTimer > 0) {
                     ctx.thinkTimer = Math.max(0, ctx.thinkTimer - dt);
                     carryAnchor.visible = false;
-                    thoughtBubble.visible = true;
-                    thoughtBubble.position.y = 2.02 + Math.sin(t * 4.2) * 0.07;
+                    elderGroup.visible = true;
+                    const appear = clamp((2.6 - ctx.thinkTimer) / 0.28, 0.2, 1);
+                    elderGroup.scale.setScalar(appear);
+                    elderGroup.position.y = 0.08 + Math.sin(t * 2.6) * 0.015;
+                    elderArmR.rotation.x = -1.15 + Math.sin(t * 4.0) * 0.12;
+                    elderArmR.rotation.z = -0.25;
+                    elderHeadGroup.rotation.x = Math.sin(t * 3.2) * 0.08;
+
+                    // Young builder listens respectfully to the elder
                     craftsman.position.copy(homePos);
-                    craftsman.rotation.y = 0.25;
+                    craftsman.rotation.y = 0.85;
                     legL.rotation.x = 0;
                     legR.rotation.x = 0;
-                    // Hand raised to chin, slight head tilt while remembering yurt assembly
-                    armR.rotation.x = -1.45;
-                    armR.rotation.z = 0.35;
-                    armL.rotation.x = 0.12;
-                    headGroup.rotation.z = -0.18 + Math.sin(t * 3.0) * 0.06;
-                    torsoGroup.rotation.z = -0.05;
+                    armL.rotation.x = -0.35;
+                    armR.rotation.x = -0.35;
+                    armR.rotation.z = 0;
+                    headGroup.rotation.z = Math.sin(t * 2.5) * 0.04;
+                    torsoGroup.rotation.z = 0;
+                    bodyPivot.position.y = 0.62 + Math.sin(t * 2.2) * 0.015;
                 } else {
-                    thoughtBubble.visible = false;
+                    elderGroup.visible = false;
                     carryAnchor.visible = false;
                     craftsman.position.copy(homePos);
                     craftsman.rotation.y = 0.38;
@@ -2429,6 +2521,7 @@
                 renderer.render(scene, camera);
                 rafId = requestAnimationFrame(tick);
             };
+            renderer.render(scene, camera);
             rafId = requestAnimationFrame(tick);
         },
         setStage(newStage, animateCarry) {
@@ -2461,7 +2554,7 @@
             if (!this._ctx) return;
             this._ctx.carryActive = false;
             this._ctx.carryPhase = 'idle';
-            this._ctx.thinkTimer = 1.9;
+            this._ctx.thinkTimer = 2.6;
         },
         getState() {
             if (!this._ctx) return null;
@@ -2479,6 +2572,1738 @@
         }
     };
 
+    /* =========================================================================
+       8. САДАҚ АТУ (2.5D TRADITIONAL ARCHERY + CONCENTRIC TARGET + ARROW ARC)
+       ========================================================================= */
+    const SadakScene = {
+        _ctx: null,
+        init(container, playerCount) {
+            if (!container || !global.THREE) return;
+            this.dispose();
+            container.innerHTML = '';
+
+            const count = clamp(parseInt(playerCount || 2, 10) || 2, 2, 4);
+            const renderer = createRenderer(container);
+            const scene = createBaseScene(0xa8dcff);
+            const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 90);
+            camera.position.set(0, 3.05, 11.2);
+            camera.lookAt(0, 1.35, 0);
+
+            const landscape = buildSteppeLandscape(scene, {
+                width: 48,
+                yurtPositions: [
+                    { x: -9.8, y: 0, z: -10.5, scale: 0.78 },
+                    { x: 9.4, y: 0, z: -11.0, scale: 0.72 }
+                ]
+            });
+
+            // Archery range turf strip & shooting line
+            const rangeStrip = new THREE.Mesh(
+                new THREE.BoxGeometry(24, 0.10, 4.8),
+                mat(0x5da447, { roughness: 0.9 })
+            );
+            rangeStrip.position.set(0, 0.01, 0);
+            rangeStrip.receiveShadow = true;
+            const shootLine = new THREE.Mesh(
+                new THREE.BoxGeometry(0.12, 0.12, 3.6),
+                mat(PALETTE.trackBorder)
+            );
+            shootLine.position.set(-3.7, 0.02, 0);
+            scene.add(rangeStrip, shootLine);
+
+            const woodMat = mat(PALETTE.wood, { roughness: 0.78 });
+            const woodDarkMat = mat(PALETTE.woodDark, { roughness: 0.82 });
+            const goldMat = mat(PALETTE.gold, { roughness: 0.35, metalness: 0.24 });
+            const skinMat = mat(PALETTE.skin, { roughness: 0.7 });
+            const pantsMat = mat(0x263238, { roughness: 0.8 });
+
+            function buildArcher(coatColor, fletchColor) {
+                const root = new THREE.Group();
+                const body = new THREE.Group();
+                body.position.y = 0.62;
+                root.add(body);
+
+                const coatMat = mat(coatColor, { roughness: 0.6 });
+
+                // Legs
+                [-0.14, 0.14].forEach((zOff, idx) => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.18), pantsMat);
+                    leg.position.set(idx === 0 ? -0.10 : 0.12, -0.28, zOff);
+                    leg.rotation.z = idx === 0 ? 0.12 : -0.12;
+                    leg.castShadow = true;
+                    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.19), woodDarkMat);
+                    boot.position.set(leg.position.x + 0.03, -0.54, zOff);
+                    body.add(leg, boot);
+                });
+
+                // Torso & shapan
+                const torso = makeExtruded((s) => {
+                    s.moveTo(-0.22, -0.06);
+                    s.lineTo(0.22, -0.06);
+                    s.lineTo(0.20, 0.68);
+                    s.lineTo(-0.20, 0.68);
+                    s.closePath();
+                }, 0.32, 0.06, coatMat);
+                body.add(torso);
+
+                const sash = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.40), goldMat);
+                sash.position.y = 0.18;
+                body.add(sash);
+
+                // Quiver (қорамсақ) on back
+                const quiver = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.52, 6), woodDarkMat);
+                quiver.position.set(-0.22, 0.40, -0.14);
+                quiver.rotation.z = 0.38;
+                body.add(quiver);
+                for (let q = 0; q < 2; q++) {
+                    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.06), mat(fletchColor));
+                    tail.position.set(-0.34 - q * 0.04, 0.66, -0.14 + q * 0.05);
+                    tail.rotation.z = 0.38;
+                    body.add(tail);
+                }
+
+                // Head & Kazakh borik
+                const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.20, 0), skinMat);
+                head.position.set(0.02, 0.86, 0);
+                head.castShadow = true;
+                const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.24, 0.10, 8), woodDarkMat);
+                brim.position.set(0.02, 1.00, 0);
+                const crown = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.26, 8), coatMat);
+                crown.position.set(0.02, 1.16, 0);
+                const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.04, 8), goldMat);
+                trim.position.set(0.02, 1.06, 0);
+                body.add(head, brim, crown, trim);
+
+                // Bow arm & curved Kazakh composite bow (садақ)
+                const bowArm = new THREE.Group();
+                bowArm.position.set(0.16, 0.54, 0.14);
+                body.add(bowArm);
+                const frontArm = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.11, 0.11), coatMat);
+                frontArm.position.set(0.26, 0, 0);
+                bowArm.add(frontArm);
+
+                const bowGroup = new THREE.Group();
+                bowGroup.position.set(0.54, 0.02, 0);
+                bowArm.add(bowGroup);
+
+                const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.08), woodDarkMat);
+                const upperLimb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.06), woodMat);
+                upperLimb.position.set(-0.08, 0.32, 0);
+                upperLimb.rotation.z = 0.32;
+                const lowerLimb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.06), woodMat);
+                lowerLimb.position.set(-0.08, -0.32, 0);
+                lowerLimb.rotation.z = -0.32;
+                const upperTip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.05), goldMat);
+                upperTip.position.set(-0.14, 0.56, 0);
+                upperTip.rotation.z = -0.25;
+                const lowerTip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.05), goldMat);
+                lowerTip.position.set(-0.14, -0.56, 0);
+                lowerTip.rotation.z = 0.25;
+                bowGroup.add(grip, upperLimb, lowerLimb, upperTip, lowerTip);
+
+                // Bowstring (3 vertices: top tip -> draw notch -> bottom tip)
+                const strGeo = new THREE.BufferGeometry();
+                const strPos = new Float32Array([-0.14, 0.62, 0, -0.18, 0, 0, -0.14, -0.62, 0]);
+                strGeo.setAttribute('position', new THREE.BufferAttribute(strPos, 3));
+                const bowString = new THREE.Line(strGeo, new THREE.LineBasicMaterial({ color: 0xfefefe }));
+                bowGroup.add(bowString);
+
+                // Draw arm & nocked arrow
+                const drawArm = new THREE.Group();
+                drawArm.position.set(0.04, 0.54, -0.12);
+                body.add(drawArm);
+                const backArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.11), coatMat);
+                backArm.position.set(0.18, 0, 0.06);
+                drawArm.add(backArm);
+
+                const nockedArrow = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.85, 5), woodMat);
+                nockedArrow.rotation.z = Math.PI / 2;
+                nockedArrow.position.set(0.16, 0.02, 0);
+                bowGroup.add(nockedArrow);
+
+                return {
+                    root,
+                    bowGroup,
+                    setPose(drawFrac, idleBob) {
+                        body.position.y = 0.62 + idleBob;
+                        const pullX = -0.16 - drawFrac * 0.36;
+                        const posAttr = strGeo.getAttribute('position');
+                        posAttr.setXYZ(1, pullX, 0, 0);
+                        posAttr.needsUpdate = true;
+
+                        nockedArrow.visible = drawFrac > 0.03;
+                        nockedArrow.position.x = pullX + 0.42;
+                        drawArm.rotation.y = -0.15 + drawFrac * 0.45;
+                        bowArm.rotation.z = 0.04 + drawFrac * 0.06;
+                    },
+                    getMuzzleWorld() {
+                        const wp = new THREE.Vector3(0.2, 0.04, 0);
+                        bowGroup.localToWorld(wp);
+                        return wp;
+                    }
+                };
+            }
+
+            const archerColors = [PALETTE.blue, PALETTE.red, PALETTE.green, PALETTE.orange];
+            const archerPositions = {
+                2: [{ x: -4.6, z: 0.85 }, { x: -5.25, z: -0.95 }],
+                3: [{ x: -4.4, z: 1.15 }, { x: -5.0, z: 0.0 }, { x: -5.55, z: -1.15 }],
+                4: [{ x: -4.25, z: 1.38 }, { x: -4.75, z: 0.48 }, { x: -5.25, z: -0.46 }, { x: -5.75, z: -1.36 }]
+            };
+            const archerScale = count <= 2 ? 1.0 : (count === 3 ? 0.92 : 0.85);
+            const archers = {};
+            const drawState = {};
+            const drawPulse = {};
+            const fletchColors = {};
+
+            for (let side = 1; side <= count; side++) {
+                const col = archerColors[(side - 1) % archerColors.length];
+                const pos = archerPositions[count][side - 1];
+                const ar = buildArcher(col, col);
+                ar.root.scale.setScalar(archerScale);
+                ar.root.position.set(pos.x, 0.06, pos.z);
+                scene.add(ar.root);
+                archers[side] = ar;
+                drawState[side] = 0.25;
+                drawPulse[side] = 0;
+                fletchColors[side] = col;
+            }
+
+            // --- TARGET ON WOODEN TRIPOD STAND (angled towards camera & archers) ---
+            const targetGroup = new THREE.Group();
+            targetGroup.position.set(4.15, 1.58, -0.15);
+            targetGroup.rotation.y = -0.68;
+            scene.add(targetGroup);
+
+            // Tripod stand legs
+            const legPositions = [
+                { rx: 0.22, rz: -0.26, px: -0.35, pz: -0.28 },
+                { rx: 0.22, rz: 0.26, px: 0.35, pz: -0.28 },
+                { rx: -0.36, rz: 0, px: 0, pz: -0.78 }
+            ];
+            legPositions.forEach((lp) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.35, 6), woodDarkMat);
+                leg.position.set(lp.px, -0.58, lp.pz);
+                leg.rotation.set(lp.rx, 0, lp.rz);
+                leg.castShadow = true;
+                targetGroup.add(leg);
+            });
+
+            // Woven target backing & concentric scoring rings (local +Z faces archers/camera)
+            const targetR = 1.28;
+            const backing = new THREE.Mesh(
+                new THREE.CylinderGeometry(targetR + 0.06, targetR + 0.06, 0.16, 28),
+                woodDarkMat
+            );
+            backing.rotation.x = Math.PI / 2;
+            backing.position.z = -0.06;
+            backing.castShadow = true;
+            targetGroup.add(backing);
+
+            const makeRingDisc = (radius, zOff, color) => {
+                const d = new THREE.Mesh(
+                    new THREE.CylinderGeometry(radius, radius, 0.04, 28),
+                    mat(color, { roughness: 0.72 })
+                );
+                d.rotation.x = Math.PI / 2;
+                d.position.z = zOff;
+                return d;
+            };
+            // Outer ring: 1 point (cream felt)
+            targetGroup.add(makeRingDisc(1.26, 0.02, PALETTE.feltMat));
+            // Middle ring: 2 points (crimson)
+            targetGroup.add(makeRingDisc(0.80, 0.04, PALETTE.red));
+            // Inner bullseye "Алтын": 3 points (gold)
+            targetGroup.add(makeRingDisc(0.36, 0.06, PALETTE.gold));
+
+            // Stuck arrows container inside targetGroup (rotates with target)
+            const stuckContainer = new THREE.Group();
+            targetGroup.add(stuckContainer);
+
+            const missedContainer = new THREE.Group();
+            scene.add(missedContainer);
+
+            function buildArrowMesh(fletchColor) {
+                const g = new THREE.Group();
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.92, 6), woodMat);
+                shaft.rotation.z = Math.PI / 2;
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 5), mat(0x94a3b8, { metalness: 0.5, roughness: 0.35 }));
+                tip.rotation.z = -Math.PI / 2;
+                tip.position.x = 0.52;
+                const fletchA = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.02), mat(fletchColor));
+                fletchA.position.x = -0.40;
+                const fletchB = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.10), mat(fletchColor));
+                fletchB.position.x = -0.40;
+                g.add(shaft, tip, fletchA, fletchB);
+                return g;
+            }
+
+            const dust = createDustPool(scene, 16);
+
+            const resize = () => {
+                const w = container.clientWidth || 600;
+                const h = container.clientHeight || 360;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            };
+            resize();
+            const ro = observeResize(container, resize);
+
+            let prev = performance.now();
+            let rafId = 0;
+
+            const ctx = {
+                playerCount: count,
+                archers,
+                fletchColors,
+                targetGroup,
+                stuckContainer,
+                missedContainer,
+                drawState,
+                drawPulse,
+                activeArrows: [],
+                targetShake: 0,
+                shotCounter: 0,
+                dispose() {
+                    cancelAnimationFrame(rafId);
+                    ro.disconnect();
+                    renderer.dispose();
+                }
+            };
+            this._ctx = ctx;
+
+            const tick = (now) => {
+                const dt = Math.min(0.05, (now - prev) / 1000);
+                prev = now;
+                const t = now * 0.001;
+                landscape.update(dt, 0);
+                dust.update(dt);
+
+                for (let side = 1; side <= ctx.playerCount; side++) {
+                    if (ctx.drawPulse[side] > 0) {
+                        ctx.drawPulse[side] = Math.max(0, ctx.drawPulse[side] - dt * 2.5);
+                        ctx.drawState[side] = ctx.drawPulse[side] > 0.3 ? 1.0 : 0.15;
+                    } else {
+                        ctx.drawState[side] = lerp(ctx.drawState[side], 0.32 + Math.sin(t * 2.4 + side) * 0.05, dt * 4);
+                    }
+                    ctx.archers[side].setPose(ctx.drawState[side], Math.sin(t * 2.2 + side) * 0.02);
+                }
+
+                if (ctx.targetShake > 0) {
+                    ctx.targetShake = Math.max(0, ctx.targetShake - dt * 5);
+                    targetGroup.rotation.z = Math.sin(t * 42) * 0.045 * ctx.targetShake;
+                } else {
+                    targetGroup.rotation.z = 0;
+                }
+
+                // Update flying arrows
+                for (let i = ctx.activeArrows.length - 1; i >= 0; i--) {
+                    const ar = ctx.activeArrows[i];
+                    ar.elapsed += dt;
+                    const u = clamp(ar.elapsed / ar.dur, 0, 1);
+
+                    const curX = lerp(ar.start.x, ar.end.x, u);
+                    const curZ = lerp(ar.start.z, ar.end.z, u);
+                    const curY = lerp(ar.start.y, ar.end.y, u) + Math.sin(u * Math.PI) * ar.arcH;
+
+                    const prevU = Math.max(0, u - 0.04);
+                    const px = lerp(ar.start.x, ar.end.x, prevU);
+                    const pz = lerp(ar.start.z, ar.end.z, prevU);
+                    const py = lerp(ar.start.y, ar.end.y, prevU) + Math.sin(prevU * Math.PI) * ar.arcH;
+
+                    ar.mesh.position.set(curX, curY, curZ);
+                    const dir = new THREE.Vector3(curX - px, curY - py, curZ - pz);
+                    if (dir.lengthSq() > 0.00001) {
+                        dir.normalize();
+                        ar.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+                    }
+
+                    if (u >= 1) {
+                        scene.remove(ar.mesh);
+                        if (ar.points > 0) {
+                            const stuck = buildArrowMesh(ar.fletchColor);
+                            stuck.position.set(ar.localHit.x, ar.localHit.y, 0.42);
+                            stuck.rotation.set(0, Math.PI / 2, 0);
+                            stuck.scale.setScalar(0.85);
+                            stuckContainer.add(stuck);
+                            ctx.targetShake = 1.0;
+                            dust.spawn(ar.end.x - 0.1, ar.end.y, ar.end.z + 0.1, -0.5, 0.5);
+                        } else {
+                            const missed = buildArrowMesh(ar.fletchColor);
+                            missed.position.set(ar.end.x, 0.16, ar.end.z);
+                            missed.rotation.set(0, 0, -0.55);
+                            missedContainer.add(missed);
+                            dust.spawn(ar.end.x, 0.12, ar.end.z, -0.4, 0.6);
+                        }
+                        ctx.activeArrows.splice(i, 1);
+                    }
+                }
+
+                renderer.render(scene, camera);
+                rafId = requestAnimationFrame(tick);
+            };
+            rafId = requestAnimationFrame(tick);
+        },
+        shootArrow(side, points) {
+            if (!this._ctx) return;
+            const ctx = this._ctx;
+            const sideId = clamp(parseInt(side || 1, 10) || 1, 1, ctx.playerCount);
+            const archer = ctx.archers[sideId];
+            if (!archer) return;
+            const fletchColor = ctx.fletchColors[sideId] || PALETTE.blue;
+            ctx.drawPulse[sideId] = 1.0;
+            ctx.shotCounter++;
+
+            const start = archer.getMuzzleWorld();
+            const ang = (ctx.shotCounter * 2.39996) + (sideId * 0.7);
+            let localHit = new THREE.Vector3(0, 0, 0.08);
+            let endWorld = new THREE.Vector3();
+
+            if (points > 0) {
+                let rad = 0.12;
+                if (points === 3) rad = 0.06 + (ctx.shotCounter % 3) * 0.06;
+                else if (points === 2) rad = 0.48 + (ctx.shotCounter % 3) * 0.09;
+                else rad = 0.92 + (ctx.shotCounter % 3) * 0.09;
+
+                localHit.set(Math.cos(ang) * rad, Math.sin(ang) * rad, 0.08);
+                endWorld.copy(localHit);
+                ctx.targetGroup.localToWorld(endWorld);
+            } else {
+                // Miss: drop into grass short or beside the target
+                const shortX = 1.9 + (ctx.shotCounter % 4) * 0.65;
+                const missZ = (sideId % 2 === 0 ? -0.95 : 0.95) + ((sideId - 2) * 0.25);
+                endWorld.set(shortX, 0.10, missZ);
+            }
+
+            const arrowMesh = buildArrowMesh(fletchColor);
+            arrowMesh.position.copy(start);
+            archer.root.parent.add(arrowMesh);
+
+            ctx.activeArrows.push({
+                mesh: arrowMesh,
+                start,
+                end: endWorld,
+                localHit,
+                points,
+                fletchColor,
+                arcH: points > 0 ? 0.62 : 0.45,
+                elapsed: 0,
+                dur: points > 0 ? 0.38 : 0.42
+            });
+
+            function buildArrowMesh(fc) {
+                const g = new THREE.Group();
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.92, 6), mat(PALETTE.wood));
+                shaft.rotation.z = Math.PI / 2;
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.16, 5), mat(0x94a3b8, { metalness: 0.5, roughness: 0.35 }));
+                tip.rotation.z = -Math.PI / 2;
+                tip.position.x = 0.52;
+                const fA = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.02), mat(fc));
+                fA.position.x = -0.40;
+                const fB = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.10), mat(fc));
+                fB.position.x = -0.40;
+                g.add(shaft, tip, fA, fB);
+                return g;
+            }
+        },
+        dispose() {
+            if (this._ctx) {
+                this._ctx.dispose();
+                this._ctx = null;
+            }
+        }
+    };
+
+    /* =========================================================================
+       9. НАУРЫЗ КӨЖЕ ДАЙЫНДАУ (7-STAGE COOKING AT KAZAN + CRAFTSMAN & STEAM)
+       ========================================================================= */
+    const KojeScene = {
+        _ctx: null,
+        init(container) {
+            if (!container || !global.THREE) return;
+            this.dispose();
+            container.innerHTML = '';
+
+            const renderer = createRenderer(container);
+            const scene = createBaseScene(0xa8dcff);
+            const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 90);
+            camera.position.set(0, 3.55, 8.9);
+            camera.lookAt(0, 1.05, 0);
+
+            const landscape = buildSteppeLandscape(scene, {
+                width: 48,
+                yurtPositions: [
+                    { x: -8.5, y: 0, z: -9.5, scale: 0.85 },
+                    { x: 8.8, y: 0, z: -10.0, scale: 0.80 }
+                ]
+            });
+
+            // Festive felt carpet under hearth & dastarkhan
+            const rugOuter = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.6, 3.7, 0.08, 28),
+                mat(PALETTE.feltBorder, { roughness: 0.9 })
+            );
+            rugOuter.position.set(0, 0.04, 0.2);
+            rugOuter.receiveShadow = true;
+            const rugInner = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.25, 3.3, 0.10, 28),
+                mat(PALETTE.feltMat, { roughness: 0.9 })
+            );
+            rugInner.position.set(0, 0.05, 0.2);
+            rugInner.receiveShadow = true;
+            scene.add(rugOuter, rugInner);
+
+            const woodMat = mat(PALETTE.wood, { roughness: 0.78 });
+            const woodDarkMat = mat(PALETTE.woodDark, { roughness: 0.82 });
+            const goldMat = mat(PALETTE.gold, { roughness: 0.35, metalness: 0.24 });
+            const skinMat = mat(PALETTE.skin, { roughness: 0.7 });
+            const ironMat = mat(0x282c32, { roughness: 0.48, metalness: 0.45 });
+
+            // --- CENTRAL HEARTH (ОШАҚ) + CAULDRON (ҚАЗАН) ---
+            const kazanGroup = new THREE.Group();
+            kazanGroup.position.set(-0.2, 0.10, 0.1);
+            scene.add(kazanGroup);
+
+            const oshakRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 6, 16), ironMat);
+            oshakRing.rotation.x = Math.PI / 2;
+            oshakRing.position.y = 0.56;
+            kazanGroup.add(oshakRing);
+            for (let l = 0; l < 4; l++) {
+                const ang = (l / 4) * Math.PI * 2 + 0.4;
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.62, 6), ironMat);
+                leg.position.set(Math.sin(ang) * 0.92, 0.30, Math.cos(ang) * 0.92);
+                leg.castShadow = true;
+                kazanGroup.add(leg);
+            }
+
+            // Wide black cauldron bowl
+            const kazanBody = new THREE.Mesh(
+                new THREE.SphereGeometry(1.02, 18, 12, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.56),
+                mat(0x22262b, { roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide })
+            );
+            kazanBody.position.y = 0.98;
+            kazanBody.castShadow = true;
+            const kazanRim = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.06, 8, 22), ironMat);
+            kazanRim.rotation.x = Math.PI / 2;
+            kazanRim.position.y = 1.14;
+            kazanGroup.add(kazanBody, kazanRim);
+
+            // Hearth flames underneath cauldron
+            const flames = [];
+            [0xff5722, 0xff9800, 0xffeb3b].forEach((fc, idx) => {
+                const fl = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.18 - idx * 0.03, 0.42 + idx * 0.06, 6),
+                    new THREE.MeshBasicMaterial({ color: fc })
+                );
+                fl.position.set((idx - 1) * 0.16, 0.24, (idx % 2) * 0.12);
+                kazanGroup.add(fl);
+                flames.push(fl);
+            });
+
+            // Broth inside cauldron (changes level and color across 7 stages)
+            const brothMat = new THREE.MeshStandardMaterial({
+                color: 0x6ec6ff,
+                roughness: 0.35,
+                metalness: 0.08
+            });
+            const brothDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.72, 0.12, 20), brothMat);
+            brothDisc.position.y = 0.78;
+            brothDisc.visible = false;
+            kazanGroup.add(brothDisc);
+
+            // Visual ingredient chunks inside cauldron (meat, salt, butter, grain, qurt)
+            const brothChunks = [];
+            const chunkConfigs = [
+                { stage: 2, color: 0x8d3b24, sx: 0.18, x: -0.28, z: 0.18 },
+                { stage: 2, color: 0x7a301d, sx: 0.16, x: 0.25, z: -0.15 },
+                { stage: 3, color: 0xffffff, sx: 0.09, x: 0.05, z: 0.32 },
+                { stage: 4, color: 0xffda44, sx: 0.15, x: -0.10, z: -0.28 },
+                { stage: 5, color: 0xd9a05b, sx: 0.11, x: 0.32, z: 0.22 },
+                { stage: 5, color: 0xe3b46f, sx: 0.11, x: -0.36, z: -0.05 },
+                { stage: 6, color: 0xfef9ec, sx: 0.14, x: 0.02, z: 0.04 },
+                { stage: 6, color: 0xf7f0db, sx: 0.13, x: 0.18, z: -0.30 }
+            ];
+            chunkConfigs.forEach((cc) => {
+                const ch = new THREE.Mesh(new THREE.DodecahedronGeometry(cc.sx, 0), mat(cc.color, { roughness: 0.5 }));
+                ch.position.set(cc.x, 0.92, cc.z);
+                ch.visible = false;
+                kazanGroup.add(ch);
+                brothChunks.push({ mesh: ch, stage: cc.stage, baseX: cc.x, baseZ: cc.z });
+            });
+
+            // Steam puffs rising from cauldron
+            const steamPuffs = [];
+            const steamGeo = new THREE.DodecahedronGeometry(0.16, 0);
+            for (let s = 0; s < 12; s++) {
+                const sm = new THREE.Mesh(
+                    steamGeo,
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, flatShading: true })
+                );
+                sm.visible = false;
+                kazanGroup.add(sm);
+                steamPuffs.push({ mesh: sm, age: (s / 12) * 2.2, life: 2.2, drift: ((s % 5) - 2) * 0.1 });
+            }
+
+            // --- RIGHT SIDE: WOODEN DASTARKHAN TABLE WITH 7 INGREDIENT BOWLS ---
+            const tableGroup = new THREE.Group();
+            tableGroup.position.set(2.85, 0.10, 0.55);
+            scene.add(tableGroup);
+
+            const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.10, 1.30), woodMat);
+            tableTop.position.y = 0.52;
+            tableTop.castShadow = true;
+            tableTop.receiveShadow = true;
+            tableGroup.add(tableTop);
+            [[-0.72, -0.50], [0.72, -0.50], [-0.72, 0.50], [0.72, 0.50]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.52, 0.10), woodDarkMat);
+                leg.position.set(lx, 0.26, lz);
+                tableGroup.add(leg);
+            });
+
+            const ingredientColors = [0x4fc3f7, 0x9b2c2c, 0xffffff, 0xffda44, 0xd9a05b, 0xfaf0ca, 0xf1f5f9];
+            const ingredientBowls = [];
+            for (let b = 0; b < 7; b++) {
+                const col = b % 4;
+                const row = Math.floor(b / 4);
+                const bx = -0.56 + col * 0.37;
+                const bz = row === 0 ? -0.26 : 0.24;
+                const bowl = new THREE.Group();
+                bowl.position.set(bx, 0.62, bz);
+                const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.09, 0.10, 8), mat(0x005f73));
+                const content = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), mat(ingredientColors[b]));
+                content.position.y = 0.06;
+                bowl.add(dish, content);
+                tableGroup.add(bowl);
+                ingredientBowls.push(bowl);
+            }
+
+            // --- LEFT SIDE: YOUNG KAZAKH WOMAN COOKING + GRANDMOTHER IN SÄUKELE ---
+            const chef = new THREE.Group();
+            const homePos = new THREE.Vector3(-2.55, 0.10, 0.85);
+            chef.position.copy(homePos);
+            scene.add(chef);
+
+            const bodyPivot = new THREE.Group();
+            bodyPivot.position.y = 0.62;
+            chef.add(bodyPivot);
+
+            const dressMat = mat(0xe5536b, { roughness: 0.62 });
+            const camzolMat = mat(0x7f1d1d, { roughness: 0.55 });
+            const whiteTrimMat = mat(0xfaf7ef, { roughness: 0.72 });
+            const darkHairMat = mat(0x1f1b1c, { roughness: 0.85 });
+
+            const makeLeg = (xOff) => {
+                const hip = new THREE.Group();
+                hip.position.set(xOff, 0, 0);
+                const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.14), whiteTrimMat);
+                l.position.y = -0.24;
+                const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.22), camzolMat);
+                boot.position.set(0, -0.52, 0.04);
+                hip.add(l, boot);
+                bodyPivot.add(hip);
+                return hip;
+            };
+            const legL = makeLeg(-0.12);
+            const legR = makeLeg(0.12);
+
+            const torsoGroup = new THREE.Group();
+            bodyPivot.add(torsoGroup);
+
+            // Flared national dress skirt + double white/gold hem ruffles
+            const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 0.62, 10), dressMat);
+            skirt.position.y = -0.22;
+            skirt.castShadow = true;
+            const ruffleWhite = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.45, 0.09, 10), whiteTrimMat);
+            ruffleWhite.position.y = -0.49;
+            const ruffleGold = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.41, 0.04, 10), goldMat);
+            ruffleGold.position.y = -0.43;
+
+            // Dress bodice + patterned camzol vest
+            const bodice = makeExtruded((s) => {
+                s.moveTo(-0.21, 0.04);
+                s.lineTo(0.21, 0.04);
+                s.lineTo(0.18, 0.66);
+                s.lineTo(-0.18, 0.66);
+                s.closePath();
+            }, 0.24, 0.05, dressMat);
+            const camzol = makeExtruded((s) => {
+                s.moveTo(-0.22, 0.02);
+                s.lineTo(-0.04, 0.02);
+                s.lineTo(-0.04, 0.65);
+                s.lineTo(-0.20, 0.65);
+                s.closePath();
+            }, 0.28, 0.04, camzolMat);
+            const camzolR = makeExtruded((s) => {
+                s.moveTo(0.04, 0.02);
+                s.lineTo(0.22, 0.02);
+                s.lineTo(0.20, 0.65);
+                s.lineTo(0.04, 0.65);
+                s.closePath();
+            }, 0.28, 0.04, camzolMat);
+            const belt = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.32), goldMat);
+            belt.position.y = 0.14;
+            torsoGroup.add(skirt, ruffleWhite, ruffleGold, bodice, camzol, camzolR, belt);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 0.85, 0.02);
+            torsoGroup.add(headGroup);
+            const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.20, 0), skinMat);
+            headMesh.castShadow = true;
+
+            // Hair + two braids + ornate taqiya with uki feather plume
+            const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.205, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), darkHairMat);
+            hairCap.rotation.x = -0.15;
+            [-0.17, 0.17].forEach((bx) => {
+                const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.032, 0.52, 6), darkHairMat);
+                braid.position.set(bx, -0.22, -0.11);
+                braid.rotation.z = bx * 0.35;
+                const sholpy = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045, 0), goldMat);
+                sholpy.position.set(bx * 1.15, -0.47, -0.11);
+                headGroup.add(braid, sholpy);
+            });
+            const taqiya = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.14, 8), camzolMat);
+            taqiya.position.y = 0.18;
+            const taqiyaGold = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.04, 8), goldMat);
+            taqiyaGold.position.y = 0.13;
+            const ukiFeather = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 5), whiteTrimMat);
+            ukiFeather.position.set(0.04, 0.34, -0.02);
+            ukiFeather.rotation.z = -0.25;
+            headGroup.add(headMesh, hairCap, taqiya, taqiyaGold, ukiFeather);
+
+            const makeArm = (xOff) => {
+                const sh = new THREE.Group();
+                sh.position.set(xOff, 0.54, 0);
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.43, 0.11), dressMat);
+                arm.position.y = -0.19;
+                const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.07, 0.13), goldMat);
+                cuff.position.y = -0.37;
+                const hand = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), skinMat);
+                hand.position.y = -0.44;
+                sh.add(arm, cuff, hand);
+                torsoGroup.add(sh);
+                return sh;
+            };
+            const armL = makeArm(-0.26);
+            const armR = makeArm(0.26);
+
+            // Carried bowl when pouring ingredient into cauldron
+            const carryBowl = new THREE.Group();
+            carryBowl.position.set(0, 0.38, 0.44);
+            const cDish = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.10, 0.12, 8), goldMat);
+            const cFill = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), mat(0x4fc3f7));
+            cFill.position.y = 0.07;
+            carryBowl.add(cDish, cFill);
+            carryBowl.visible = false;
+            torsoGroup.add(carryBowl);
+
+            // Grandmother (Әже) in recognizable tall traditional SÄUKELE appearing on wrong answer
+            const grandmaGroup = new THREE.Group();
+            const grandmaPos = new THREE.Vector3(-3.68, 0.10, 1.55);
+            grandmaGroup.position.copy(grandmaPos);
+            grandmaGroup.rotation.y = Math.PI * 0.48; // Faces the young woman
+            grandmaGroup.visible = false;
+            scene.add(grandmaGroup);
+
+            const gDressMat = mat(0x0f766e, { roughness: 0.68 });
+            const gCamzolMat = mat(0x1e293b, { roughness: 0.62 });
+            const saukeleMat = mat(0x991b1b, { roughness: 0.52 });
+            const furMat = mat(0x5c3a1e, { roughness: 0.88 });
+            const silverHairMat = mat(0xe2e8f0, { roughness: 0.85 });
+
+            const gSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.47, 0.88, 10), gDressMat);
+            gSkirt.position.y = 0.44;
+            gSkirt.castShadow = true;
+            const gHemTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.06, 10), whiteTrimMat);
+            gHemTrim.position.y = 0.04;
+            const gBodice = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.46, 8), gCamzolMat);
+            gBodice.position.y = 1.05;
+            const gGoldPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.48, 0.38), goldMat);
+            gGoldPlacket.position.y = 1.04;
+            grandmaGroup.add(gSkirt, gHemTrim, gBodice, gGoldPlacket);
+
+            const gHeadGroup = new THREE.Group();
+            gHeadGroup.position.set(0, 1.44, 0.02);
+            grandmaGroup.add(gHeadGroup);
+            const gHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.20, 0), skinMat);
+            gHead.castShadow = true;
+            const gHair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), silverHairMat);
+
+            // Tall conical Сәукеле with fur border, gold shekelik diadem, ornamental rings, uki plume & white jaulyq veil
+            const saukeleFur = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.23, 0.10, 10), furMat);
+            saukeleFur.position.y = 0.14;
+            const saukeleCone = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.72, 10), saukeleMat);
+            saukeleCone.position.y = 0.52;
+            saukeleCone.castShadow = true;
+            const shekelik = new THREE.Mesh(new THREE.CylinderGeometry(0.222, 0.225, 0.06, 10), goldMat);
+            shekelik.position.y = 0.19;
+            const shekelikGem = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05, 0), mat(PALETTE.red));
+            shekelikGem.position.set(0, 0.20, 0.22);
+            const sRingMid = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.024, 6, 12), goldMat);
+            sRingMid.rotation.x = Math.PI / 2;
+            sRingMid.position.y = 0.42;
+            const sRingTop = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 6, 12), goldMat);
+            sRingTop.rotation.x = Math.PI / 2;
+            sRingTop.position.y = 0.62;
+            const sUki = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 6), whiteTrimMat);
+            sUki.position.y = 0.94;
+            const jaulyqBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 0.08), whiteTrimMat);
+            jaulyqBack.position.set(0, 0.02, -0.20);
+            jaulyqBack.rotation.x = 0.12;
+            gHeadGroup.add(gHead, gHair, saukeleFur, saukeleCone, shekelik, shekelikGem, sRingMid, sRingTop, sUki, jaulyqBack);
+
+            const gArmL = new THREE.Group();
+            gArmL.position.set(-0.27, 1.18, 0);
+            const gArmMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 0.11), gDressMat);
+            gArmMeshL.position.y = -0.18;
+            const gHandL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), skinMat);
+            gHandL.position.y = -0.41;
+            gArmL.add(gArmMeshL, gHandL);
+
+            const gArmR = new THREE.Group();
+            gArmR.position.set(0.27, 1.18, 0);
+            const gArmMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 0.11), gDressMat);
+            gArmMeshR.position.y = -0.18;
+            const gHandR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), skinMat);
+            gHandR.position.y = -0.41;
+            gArmR.add(gArmMeshR, gHandR);
+            grandmaGroup.add(gArmL, gArmR);
+
+            // Dummy placeholder reference (no "?" bubble shown on wrong answer)
+            const thoughtBubble = new THREE.Group();
+            thoughtBubble.visible = false;
+
+            const brothColors = [0x6ec6ff, 0x5ab4e6, 0x8d5524, 0x9c6631, 0xb8863c, 0xc99f5d, 0xe8d5b7, 0xf8f3e6];
+
+            const resize = () => {
+                const w = container.clientWidth || 600;
+                const h = container.clientHeight || 360;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            };
+            resize();
+            const ro = observeResize(container, resize);
+
+            let prev = performance.now();
+            let rafId = 0;
+
+            const ctx = {
+                stage: 0,
+                carryActive: false,
+                carryPhase: 'idle',
+                carryTimer: 0,
+                thinkTimer: 0,
+                syncStageVisuals(s) {
+                    brothDisc.visible = s >= 1;
+                    if (s >= 1) {
+                        const yLv = 0.78 + (s / 7) * 0.27;
+                        brothDisc.position.y = yLv;
+                        const sc = 0.88 + (s / 7) * 0.18;
+                        brothDisc.scale.set(sc, 1, sc);
+                        brothMat.color.setHex(brothColors[s] || 0xf8f3e6);
+                    }
+                    brothChunks.forEach((ch) => {
+                        ch.mesh.visible = s >= ch.stage;
+                        ch.mesh.position.y = 0.80 + (s / 7) * 0.27;
+                    });
+                    ingredientBowls.forEach((bw, idx) => {
+                        bw.visible = idx >= s;
+                    });
+                },
+                dispose() {
+                    cancelAnimationFrame(rafId);
+                    ro.disconnect();
+                    renderer.dispose();
+                }
+            };
+            this._ctx = ctx;
+            ctx.syncStageVisuals(0);
+
+            const tick = (now) => {
+                const dt = Math.min(0.05, (now - prev) / 1000);
+                prev = now;
+                const t = now * 0.001;
+                landscape.update(dt, 0);
+
+                flames.forEach((fl, idx) => {
+                    fl.scale.y = 0.85 + Math.sin(t * 14 + idx * 2.1) * 0.24;
+                    fl.rotation.z = Math.sin(t * 10 + idx) * 0.12;
+                });
+
+                // Broth simmer & rising steam proportional to stage
+                if (ctx.stage >= 1) {
+                    brothChunks.forEach((ch, idx) => {
+                        if (!ch.mesh.visible) return;
+                        ch.mesh.position.x = ch.baseX + Math.sin(t * 1.8 + idx) * 0.04;
+                        ch.mesh.position.z = ch.baseZ + Math.cos(t * 1.5 + idx) * 0.04;
+                        ch.mesh.rotation.y += dt * 0.8;
+                    });
+                    const activeSteamCount = Math.min(steamPuffs.length, ctx.stage * 2);
+                    steamPuffs.forEach((sp, idx) => {
+                        if (idx >= activeSteamCount) {
+                            sp.mesh.visible = false;
+                            return;
+                        }
+                        sp.age = (sp.age + dt) % sp.life;
+                        const p = sp.age / sp.life;
+                        sp.mesh.visible = true;
+                        sp.mesh.position.set(
+                            Math.sin(t * 1.6 + sp.drift * 8) * 0.22 + p * 0.25,
+                            1.18 + p * (1.2 + ctx.stage * 0.16),
+                            Math.cos(t * 1.3 + sp.drift * 6) * 0.18
+                        );
+                        sp.mesh.scale.setScalar(0.45 + p * 1.1);
+                        sp.mesh.material.opacity = (1 - p) * (0.28 + ctx.stage * 0.05);
+                    });
+                } else {
+                    steamPuffs.forEach((sp) => { sp.mesh.visible = false; });
+                }
+
+                // Young woman & Grandmother in Säukele animation
+                if (ctx.carryActive) {
+                    grandmaGroup.visible = false;
+                    ctx.carryTimer += dt;
+                    if (ctx.carryPhase === 'toKazan') {
+                        const u = clamp(ctx.carryTimer / 0.44, 0, 1);
+                        chef.position.x = lerp(homePos.x, -1.42, u);
+                        chef.position.z = lerp(homePos.z, 0.55, u);
+                        chef.rotation.y = Math.PI * 0.42;
+                        const step = Math.sin(u * Math.PI * 5) * 0.55;
+                        legL.rotation.x = step;
+                        legR.rotation.x = -step;
+                        armL.rotation.x = -1.1;
+                        armR.rotation.x = -1.1;
+                        bodyPivot.position.y = 0.62 + Math.abs(Math.sin(u * Math.PI * 5)) * 0.07;
+                        carryBowl.visible = true;
+                        if (u >= 1) {
+                            ctx.carryPhase = 'pour';
+                            ctx.carryTimer = 0;
+                            carryBowl.visible = false;
+                            ctx.syncStageVisuals(ctx.stage);
+                        }
+                    } else if (ctx.carryPhase === 'pour') {
+                        const u = clamp(ctx.carryTimer / 0.26, 0, 1);
+                        legL.rotation.x = 0;
+                        legR.rotation.x = 0;
+                        armL.rotation.x = -1.3 + Math.sin(u * Math.PI) * 0.45;
+                        armR.rotation.x = -1.3 + Math.sin(u * Math.PI) * 0.45;
+                        if (u >= 1) {
+                            ctx.carryPhase = 'return';
+                            ctx.carryTimer = 0;
+                        }
+                    } else if (ctx.carryPhase === 'return') {
+                        const u = clamp(ctx.carryTimer / 0.42, 0, 1);
+                        chef.position.x = lerp(-1.42, homePos.x, u);
+                        chef.position.z = lerp(0.55, homePos.z, u);
+                        chef.rotation.y = -Math.PI * 0.35;
+                        const step = Math.sin(u * Math.PI * 5) * 0.5;
+                        legL.rotation.x = step;
+                        legR.rotation.x = -step;
+                        armL.rotation.x = -step * 0.4;
+                        armR.rotation.x = step * 0.4;
+                        if (u >= 1) {
+                            ctx.carryActive = false;
+                            ctx.carryPhase = 'idle';
+                            chef.position.copy(homePos);
+                            chef.rotation.y = 0.42;
+                        }
+                    }
+                } else if (ctx.thinkTimer > 0) {
+                    ctx.thinkTimer = Math.max(0, ctx.thinkTimer - dt);
+                    carryBowl.visible = false;
+                    grandmaGroup.visible = true;
+                    const appear = clamp((2.6 - ctx.thinkTimer) / 0.28, 0.2, 1);
+                    grandmaGroup.scale.setScalar(appear);
+                    grandmaGroup.position.y = 0.10 + Math.sin(t * 2.5) * 0.015;
+                    gArmR.rotation.x = -0.95 + Math.sin(t * 4.0) * 0.14;
+                    gArmR.rotation.z = -0.22;
+                    gArmL.rotation.x = -0.35;
+                    gHeadGroup.rotation.x = Math.sin(t * 3.0) * 0.07;
+
+                    // Young woman turns affectionately toward grandmother
+                    chef.position.copy(homePos);
+                    chef.rotation.y = -0.75;
+                    legL.rotation.x = 0;
+                    legR.rotation.x = 0;
+                    armR.rotation.x = -0.25;
+                    armR.rotation.z = 0;
+                    armL.rotation.x = -0.25;
+                    headGroup.rotation.z = Math.sin(t * 2.2) * 0.04;
+                } else {
+                    grandmaGroup.visible = false;
+                    carryBowl.visible = false;
+                    chef.position.copy(homePos);
+                    chef.rotation.y = 0.42;
+                    legL.rotation.x = 0;
+                    legR.rotation.x = 0;
+                    armL.rotation.x = Math.sin(t * 2.2) * 0.06;
+                    armR.rotation.x = -Math.sin(t * 2.2) * 0.06;
+                    armR.rotation.z = 0;
+                    headGroup.rotation.z = Math.sin(t * 1.5) * 0.03;
+                    bodyPivot.position.y = 0.62 + Math.sin(t * 2.4) * 0.02;
+                }
+
+                renderer.render(scene, camera);
+                rafId = requestAnimationFrame(tick);
+            };
+            renderer.render(scene, camera);
+            rafId = requestAnimationFrame(tick);
+        },
+        setStage(newStage, animateCarry) {
+            if (!this._ctx) return;
+            const s = clamp(newStage, 0, 7);
+            const prevStage = this._ctx.stage;
+            this._ctx.stage = s;
+            this._ctx.thinkTimer = 0;
+
+            if (animateCarry && s > prevStage && s >= 1) {
+                this._ctx.syncStageVisuals(s - 1);
+                this._ctx.carryActive = true;
+                this._ctx.carryPhase = 'toKazan';
+                this._ctx.carryTimer = 0;
+            } else {
+                this._ctx.carryActive = false;
+                this._ctx.carryPhase = 'idle';
+                this._ctx.syncStageVisuals(s);
+            }
+        },
+        triggerThink() {
+            if (!this._ctx) return;
+            this._ctx.carryActive = false;
+            this._ctx.carryPhase = 'idle';
+            this._ctx.thinkTimer = 2.6;
+        },
+        dispose() {
+            if (this._ctx) {
+                this._ctx.dispose();
+                this._ctx = null;
+            }
+        }
+    };
+
+    /* =========================================================================
+       10. АУДАРЫСПАҚ (2.5D HORSEBACK WRESTLING DUEL, BALANCE -5..+5)
+       ========================================================================= */
+    const AudaryspakScene = {
+        _ctx: null,
+        init(container) {
+            if (!container || !global.THREE) return;
+            this.dispose();
+            container.innerHTML = '';
+
+            const renderer = createRenderer(container);
+            const scene = createBaseScene(0xa8dcff);
+            const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 90);
+            camera.position.set(0, 3.3, 9.6);
+            camera.lookAt(0, 1.2, 0);
+
+            const landscape = buildSteppeLandscape(scene, {
+                width: 48,
+                yurtPositions: [
+                    { x: -7.5, y: 0, z: -8.5, scale: 0.92 },
+                    { x: 7.5, y: 0, z: -8.5, scale: 0.92 }
+                ]
+            });
+
+            // Circular wrestling arena ring
+            const ringBorder = new THREE.Mesh(
+                new THREE.CylinderGeometry(4.45, 4.65, 0.08, 32),
+                mat(PALETTE.gold, { roughness: 0.5 })
+            );
+            ringBorder.position.set(0, 0.04, 0);
+            const ringDirt = new THREE.Mesh(
+                new THREE.CylinderGeometry(4.15, 4.2, 0.10, 32),
+                mat(PALETTE.trackDirt, { roughness: 0.92 })
+            );
+            ringDirt.position.set(0, 0.05, 0);
+            ringDirt.receiveShadow = true;
+            const centerLine = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 7.2), mat(PALETTE.red));
+            centerLine.position.set(0, 0.06, 0);
+            scene.add(ringBorder, ringDirt, centerLine);
+
+            // Two mounted riders interlocked in central horseback wrestling grapple
+            const rider1 = buildHorseRider({ horseColor: PALETTE.horseBay, accentColor: PALETTE.blue, isGirl: false });
+            const rider2 = buildHorseRider({ horseColor: PALETTE.horseBlack, accentColor: PALETTE.red, isGirl: false });
+            rider1.root.position.set(-0.84, 0.08, 0.16);
+            rider2.root.position.set(0.84, 0.08, -0.16);
+            rider2.root.rotation.y = Math.PI;
+            scene.add(rider1.root, rider2.root);
+
+            const dust = createDustPool(scene, 20);
+
+            const resize = () => {
+                const w = container.clientWidth || 600;
+                const h = container.clientHeight || 360;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            };
+            resize();
+            const ro = observeResize(container, resize);
+
+            let prev = performance.now();
+            let rafId = 0;
+
+            const ctx = {
+                score: 0, // -5 (P1 wins, P2 thrown) .. 0 .. +5 (P2 wins, P1 thrown)
+                visualScore: 0,
+                impulse: 0,
+                fallProgress: 0,
+                dustTimer: 0,
+                dispose() {
+                    cancelAnimationFrame(rafId);
+                    ro.disconnect();
+                    renderer.dispose();
+                }
+            };
+            this._ctx = ctx;
+
+            const tick = (now) => {
+                const dt = Math.min(0.05, (now - prev) / 1000);
+                prev = now;
+                const t = now * 0.001;
+                landscape.update(dt, 0);
+                dust.update(dt);
+
+                if (Math.abs(ctx.impulse) > 0.01) ctx.impulse *= Math.pow(0.06, dt);
+                else ctx.impulse = 0;
+
+                const alpha = 1 - Math.pow(0.0015, dt);
+                ctx.visualScore = lerp(ctx.visualScore, ctx.score, alpha);
+
+                const norm = clamp(ctx.visualScore / 5, -1, 1); // -1 (P1 wins) .. +1 (P2/AI wins)
+                const pushDir = -norm; // +1 pushes right (P1 presses P2), -1 pushes left (P2/AI presses P1)
+                const pushX = pushDir * 1.18;
+                const sway = Math.sin(t * 4.2) * 0.065;
+                const twist = Math.sin(t * 5.6);
+
+                // Horses remain firmly upright and anchored near arena center with lively stance
+                const p1Finished = ctx.score >= 5;
+                const p2Finished = ctx.score <= -5;
+                if (p1Finished || p2Finished) {
+                    ctx.fallProgress = Math.min(1, ctx.fallProgress + dt * 1.75);
+                } else {
+                    ctx.fallProgress = 0;
+                }
+
+                rider1.root.position.set(-0.84 + pushX + sway * 0.5, 0.08, 0.16);
+                rider2.root.position.set(0.84 + pushX - sway * 0.5, 0.08, -0.16);
+                rider1.root.rotation.set(0, 0, 0);
+                rider2.root.rotation.set(0, Math.PI, 0);
+
+                rider1.updateStance(t, Math.abs(ctx.impulse) * 0.8 + Math.abs(norm) * 0.35);
+                rider2.updateStance(t + 1.5, Math.abs(ctx.impulse) * 0.8 + Math.abs(norm) * 0.35);
+
+                // Continuous grappling struggle & forward pressure vs backward yield
+                const p1LeanBack = Math.max(0, norm) * 0.48 + Math.max(0, ctx.impulse) * 0.25;
+                const p2LeanBack = Math.max(0, -norm) * 0.48 + Math.max(0, -ctx.impulse) * 0.25;
+                const p1PressForward = Math.max(0, pushDir) * 0.14 + Math.max(0, -ctx.impulse) * 0.28;
+                const p2PressForward = Math.max(0, -pushDir) * 0.14 + Math.max(0, ctx.impulse) * 0.28;
+
+                if (p1Finished) {
+                    // Player 1 falls backward/sideways out of saddle onto the dirt; horse stays standing!
+                    const f = ctx.fallProgress;
+                    const arc = Math.sin(f * Math.PI) * 0.36;
+                    rider1.rider.position.set(-0.05 - f * 0.38, 1.14 + arc - f * 1.16, f * 0.92);
+                    rider1.rider.rotation.set(f * 1.48, 0, f * 0.45);
+                    rider1.riderUpper.rotation.set(0, 0, 0.25);
+                    rider1.armL.rotation.set(0, 0, 0.5);
+                    rider1.armR.rotation.set(0, 0, 0.5);
+
+                    // Player 2 celebrates upright in saddle
+                    rider2.rider.position.set(-0.05, 1.14, 0);
+                    rider2.rider.rotation.set(0, 0, 0);
+                    rider2.riderUpper.rotation.set(0, 0, -0.06 + Math.sin(t * 4) * 0.05);
+                    rider2.armL.rotation.set(0, 0, 1.15 + Math.sin(t * 7) * 0.15);
+                    rider2.armR.rotation.set(0, 0, 1.15 - Math.sin(t * 7) * 0.15);
+                } else if (p2Finished) {
+                    // Player 2 falls backward/sideways out of saddle onto the dirt; horse stays standing!
+                    const f = ctx.fallProgress;
+                    const arc = Math.sin(f * Math.PI) * 0.36;
+                    rider2.rider.position.set(-0.05 - f * 0.38, 1.14 + arc - f * 1.16, f * 0.92);
+                    rider2.rider.rotation.set(f * 1.48, 0, f * 0.45);
+                    rider2.riderUpper.rotation.set(0, 0, 0.25);
+                    rider2.armL.rotation.set(0, 0, 0.5);
+                    rider2.armR.rotation.set(0, 0, 0.5);
+
+                    // Player 1 celebrates upright in saddle
+                    rider1.rider.position.set(-0.05, 1.14, 0);
+                    rider1.rider.rotation.set(0, 0, 0);
+                    rider1.riderUpper.rotation.set(0, 0, -0.06 + Math.sin(t * 4) * 0.05);
+                    rider1.armL.rotation.set(0, 0, 1.15 + Math.sin(t * 7) * 0.15);
+                    rider1.armR.rotation.set(0, 0, 1.15 - Math.sin(t * 7) * 0.15);
+                } else {
+                    // Active continuous grappling wrestle in saddle
+                    rider1.rider.position.set(-0.05, 1.14, 0);
+                    rider1.rider.rotation.set(
+                        Math.sin(t * 3.8) * 0.11 + Math.max(0, norm) * 0.16,
+                        0,
+                        p1LeanBack - p1PressForward + Math.sin(t * 4.4) * 0.08
+                    );
+                    rider1.riderUpper.rotation.set(
+                        twist * 0.10,
+                        Math.sin(t * 4.9) * 0.22,
+                        -0.28 + p1LeanBack * 0.5 - p1PressForward * 0.65 + Math.cos(t * 5.2) * 0.08
+                    );
+                    rider1.armL.rotation.set(0, -0.25 + Math.sin(t * 6.5) * 0.18, 0.08 + Math.sin(t * 7.2) * 0.26);
+                    rider1.armR.rotation.set(0, 0.25 - Math.cos(t * 6.5) * 0.18, 0.08 + Math.cos(t * 7.2) * 0.26);
+
+                    rider2.rider.position.set(-0.05, 1.14, 0);
+                    rider2.rider.rotation.set(
+                        -Math.sin(t * 3.8) * 0.11 + Math.max(0, -norm) * 0.16,
+                        0,
+                        p2LeanBack - p2PressForward - Math.sin(t * 4.4) * 0.08
+                    );
+                    rider2.riderUpper.rotation.set(
+                        -twist * 0.10,
+                        -Math.sin(t * 4.9) * 0.22,
+                        -0.28 + p2LeanBack * 0.5 - p2PressForward * 0.65 - Math.cos(t * 5.2) * 0.08
+                    );
+                    rider2.armL.rotation.set(0, -0.25 + Math.cos(t * 6.5) * 0.18, 0.08 + Math.cos(t * 7.2) * 0.26);
+                    rider2.armR.rotation.set(0, 0.25 - Math.sin(t * 6.5) * 0.18, 0.08 + Math.sin(t * 7.2) * 0.26);
+                }
+
+                ctx.dustTimer += dt;
+                if (ctx.dustTimer > (Math.abs(ctx.impulse) > 0.2 ? 0.11 : 0.28)) {
+                    ctx.dustTimer = 0;
+                    dust.spawn(rider1.root.position.x - 0.45, 0.14, 0.22, -0.65, 0.4);
+                    dust.spawn(rider2.root.position.x + 0.45, 0.14, -0.22, 0.65, 0.4);
+                }
+
+                renderer.render(scene, camera);
+                rafId = requestAnimationFrame(tick);
+            };
+            renderer.render(scene, camera);
+            rafId = requestAnimationFrame(tick);
+        },
+        setBalance(newScore) {
+            if (!this._ctx) return;
+            const prev = this._ctx.score;
+            this._ctx.score = clamp(newScore, -5, 5);
+            if (this._ctx.score < prev) this._ctx.impulse = -1.0;
+            else if (this._ctx.score > prev) this._ctx.impulse = 1.0;
+            if (Math.abs(this._ctx.score) < 5) this._ctx.fallProgress = 0;
+        },
+        dispose() {
+            if (this._ctx) {
+                this._ctx.dispose();
+                this._ctx = null;
+            }
+        }
+    };
+
+    /* =========================================================================
+       11. БАҒАНАҒА ӨРМЕЛЕУ (2-4 PLAYERS VERTICAL POLE CLIMB FOR PRIZE)
+       ========================================================================= */
+    const BaganaScene = {
+        _ctx: null,
+        init(container, playerCount) {
+            if (!container || !global.THREE) return;
+            this.dispose();
+            container.innerHTML = '';
+
+            const count = clamp(parseInt(playerCount || 2, 10) || 2, 2, 4);
+            const renderer = createRenderer(container);
+            const scene = createBaseScene(0xa8dcff);
+            const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 90);
+            camera.position.set(0, 3.35, 11.0);
+            camera.lookAt(0, 3.05, 0);
+
+            const landscape = buildSteppeLandscape(scene, {
+                width: 48,
+                yurtPositions: [
+                    { x: -9.5, y: 0, z: -10.5, scale: 0.75 },
+                    { x: 9.5, y: 0, z: -10.5, scale: 0.75 }
+                ]
+            });
+
+            const woodMat = mat(PALETTE.wood, { roughness: 0.72 });
+            const woodDarkMat = mat(PALETTE.woodDark, { roughness: 0.82 });
+            const goldMat = mat(PALETTE.gold, { roughness: 0.3, metalness: 0.28 });
+            const skinMat = mat(PALETTE.skin, { roughness: 0.7 });
+            const pantsMat = mat(0x263238, { roughness: 0.8 });
+
+            const poleHeight = 5.8;
+            const span = count === 2 ? 3.8 : (count === 3 ? 5.6 : 7.4);
+            const colors = [PALETTE.blue, PALETTE.red, PALETTE.green, PALETTE.orange];
+
+            // Festive base platform
+            const stageBase = new THREE.Mesh(
+                new THREE.BoxGeometry(span + 2.8, 0.16, 2.2),
+                mat(PALETTE.feltMat, { roughness: 0.9 })
+            );
+            stageBase.position.set(0, 0.08, 0);
+            stageBase.receiveShadow = true;
+            scene.add(stageBase);
+
+            const climbers = [];
+
+            function buildClimber(coatColor) {
+                const root = new THREE.Group();
+                const coatMat = mat(coatColor, { roughness: 0.6 });
+
+                const torso = makeExtruded((s) => {
+                    s.moveTo(-0.20, 0);
+                    s.lineTo(0.20, 0);
+                    s.lineTo(0.18, 0.60);
+                    s.lineTo(-0.18, 0.60);
+                    s.closePath();
+                }, 0.24, 0.05, coatMat);
+                const belt = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.30), goldMat);
+                belt.position.y = 0.18;
+                const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), skinMat);
+                head.position.set(0, 0.78, 0);
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.12, 8), coatMat);
+                cap.position.set(0, 0.94, 0);
+                root.add(torso, belt, head, cap);
+
+                const makeLimb = (x, y, colMat) => {
+                    const g = new THREE.Group();
+                    g.position.set(x, y, 0);
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.11), colMat);
+                    m.position.y = 0.16;
+                    g.add(m);
+                    root.add(g);
+                    return g;
+                };
+                const armL = makeLimb(-0.22, 0.48, coatMat);
+                const armR = makeLimb(0.22, 0.48, coatMat);
+                const legL = makeLimb(-0.12, -0.04, pantsMat);
+                const legR = makeLimb(0.12, -0.04, pantsMat);
+                legL.children[0].position.y = -0.18;
+                legR.children[0].position.y = -0.18;
+
+                return {
+                    root,
+                    setClimbPose(phase, activeBoost) {
+                        const amp = activeBoost > 0.05 ? 0.55 : 0.12;
+                        armL.rotation.x = -0.6 + Math.sin(phase) * amp;
+                        armR.rotation.x = -0.6 - Math.sin(phase) * amp;
+                        legL.position.y = -0.04 + Math.max(0, -Math.sin(phase)) * amp * 0.22;
+                        legR.position.y = -0.04 + Math.max(0, Math.sin(phase)) * amp * 0.22;
+                    }
+                };
+            }
+
+            for (let i = 0; i < count; i++) {
+                const px = -span * 0.5 + (i / (count - 1)) * span;
+                const col = colors[i % colors.length];
+
+                // Tall celebratory pole with gold prize crown at top
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, poleHeight, 10), woodMat);
+                pole.position.set(px, poleHeight * 0.5 + 0.14, 0);
+                pole.castShadow = true;
+                scene.add(pole);
+
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.14, 10), mat(col));
+                collar.position.set(px, 0.22, 0);
+                const topCrown = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 6, 16), goldMat);
+                topCrown.rotation.x = Math.PI / 2;
+                topCrown.position.set(px, poleHeight + 0.20, 0);
+                const prizeOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), goldMat);
+                prizeOrb.position.set(px, poleHeight + 0.55, 0);
+                scene.add(collar, topCrown, prizeOrb);
+
+                // Festive horizontal ribbons at top
+                [-0.24, 0.24].forEach((rx, rIdx) => {
+                    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.04), mat(rIdx === 0 ? PALETTE.red : col));
+                    rib.position.set(px + rx, poleHeight - 0.10, 0.15);
+                    rib.rotation.z = rx * 0.6;
+                    scene.add(rib);
+                });
+
+                const climber = buildClimber(col);
+                climber.root.position.set(px, 0.35, 0.26);
+                scene.add(climber.root);
+                climbers.push({
+                    id: i + 1,
+                    climber,
+                    prizeOrb,
+                    progress: 0,
+                    targetProgress: 0,
+                    boost: 0,
+                    phase: i * 1.1
+                });
+            }
+
+            const resize = () => {
+                const w = container.clientWidth || 600;
+                const h = container.clientHeight || 360;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            };
+            resize();
+            const ro = observeResize(container, resize);
+
+            let prev = performance.now();
+            let rafId = 0;
+
+            const ctx = {
+                climbers,
+                maxY: poleHeight - 0.65,
+                minY: 0.35,
+                dispose() {
+                    cancelAnimationFrame(rafId);
+                    ro.disconnect();
+                    renderer.dispose();
+                }
+            };
+            this._ctx = ctx;
+
+            const tick = (now) => {
+                const dt = Math.min(0.05, (now - prev) / 1000);
+                prev = now;
+                const t = now * 0.001;
+                landscape.update(dt, 0);
+
+                climbers.forEach((c) => {
+                    if (c.boost > 0.01) c.boost *= Math.pow(0.03, dt);
+                    else c.boost = 0;
+
+                    const alpha = 1 - Math.pow(0.002, dt);
+                    c.progress = lerp(c.progress, c.targetProgress, alpha);
+                    const yPos = lerp(ctx.minY, ctx.maxY, clamp(c.progress / 100, 0, 1));
+                    c.climber.root.position.y = yPos;
+
+                    c.phase += (3.2 + c.boost * 14.0) * dt;
+                    c.climber.setClimbPose(c.phase, c.boost);
+                    c.prizeOrb.rotation.y += dt * 1.8;
+                    c.prizeOrb.position.y = poleHeight + 0.55 + Math.sin(t * 3 + c.id) * 0.06;
+                });
+
+                renderer.render(scene, camera);
+                rafId = requestAnimationFrame(tick);
+            };
+            renderer.render(scene, camera);
+            rafId = requestAnimationFrame(tick);
+        },
+        setProgress(id, pct) {
+            if (!this._ctx) return;
+            const c = this._ctx.climbers[id - 1];
+            if (!c) return;
+            const next = clamp(pct, 0, 100);
+            if (next > c.targetProgress) c.boost = 1.0;
+            c.targetProgress = next;
+        },
+        dispose() {
+            if (this._ctx) {
+                this._ctx.dispose();
+                this._ctx = null;
+            }
+        }
+    };
+
+    /* =========================================================================
+       12. ҚОЙ КӨТЕРУ (PALUAN LIFTING A SHEEP ON SHOULDERS & SQUATTING)
+       ========================================================================= */
+    const KoiScene = {
+        _ctx: null,
+        init(container) {
+            if (!container || !global.THREE) return;
+            this.dispose();
+            container.innerHTML = '';
+
+            const renderer = createRenderer(container);
+            const scene = createBaseScene(0xa8dcff);
+            const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 90);
+            camera.position.set(0, 2.55, 7.6);
+            camera.lookAt(0, 1.45, 0);
+
+            const landscape = buildSteppeLandscape(scene, {
+                width: 46,
+                yurtPositions: [
+                    { x: -7.2, y: 0, z: -8.2, scale: 0.9 },
+                    { x: 7.2, y: 0, z: -8.2, scale: 0.9 }
+                ]
+            });
+
+            // Ceremonial wrestling felt platform
+            const stageOuter = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.65, 2.85, 0.14, 16),
+                mat(PALETTE.gold, { roughness: 0.45 })
+            );
+            stageOuter.position.set(0, 0.07, 0);
+            const stageFelt = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.42, 2.48, 0.16, 16),
+                mat(PALETTE.feltMat, { roughness: 0.9 })
+            );
+            stageFelt.position.set(0, 0.09, 0);
+            stageFelt.receiveShadow = true;
+            const stageInner = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.45, 1.45, 0.17, 16),
+                mat(PALETTE.feltBorder, { roughness: 0.85 })
+            );
+            stageInner.position.set(0, 0.095, 0);
+            scene.add(stageOuter, stageFelt, stageInner);
+
+            const dust = createDustPool(scene, 14);
+
+            const coatMat = mat(PALETTE.blue, { roughness: 0.55 });
+            const goldMat = mat(PALETTE.gold, { roughness: 0.32, metalness: 0.25 });
+            const skinMat = mat(PALETTE.skin, { roughness: 0.7 });
+            const pantsMat = mat(0x263238, { roughness: 0.82 });
+            const bootMat = mat(PALETTE.woodDark, { roughness: 0.78 });
+            const woolMat = mat(0xf6f1e4, { roughness: 0.92 });
+            const faceMat = mat(0x3e2723, { roughness: 0.82 });
+            const hornMat = mat(0xc89b54, { roughness: 0.62 });
+
+            const paluanRoot = new THREE.Group();
+            paluanRoot.position.set(0, 0.17, 0);
+            scene.add(paluanRoot);
+
+            // Articulated left/right legs (feet stay planted; knees/hips bend during squat)
+            const makeLeg = (xSign) => {
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.38), bootMat);
+                foot.position.set(xSign * 0.28, 0.06, 0.06);
+                foot.castShadow = true;
+                paluanRoot.add(foot);
+
+                const calfPivot = new THREE.Group();
+                calfPivot.position.set(xSign * 0.28, 0.12, 0);
+                paluanRoot.add(calfPivot);
+
+                const calf = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.50, 0.20), bootMat);
+                calf.position.y = 0.25;
+                calf.castShadow = true;
+                calfPivot.add(calf);
+
+                const thighPivot = new THREE.Group();
+                thighPivot.position.set(0, 0.48, 0);
+                calfPivot.add(thighPivot);
+
+                const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.24), pantsMat);
+                thigh.position.y = 0.26;
+                thigh.castShadow = true;
+                thighPivot.add(thigh);
+
+                return { calfPivot, thighPivot };
+            };
+            const legL = makeLeg(-1);
+            const legR = makeLeg(1);
+
+            // Upper body group (lowers on hip trajectory during squat)
+            const upperBody = new THREE.Group();
+            upperBody.position.set(0, 1.05, 0);
+            paluanRoot.add(upperBody);
+
+            const torso = makeExtruded((s) => {
+                s.moveTo(-0.34, 0);
+                s.lineTo(0.34, 0);
+                s.lineTo(0.40, 0.88);
+                s.lineTo(-0.40, 0.88);
+                s.closePath();
+            }, 0.36, 0.06, coatMat);
+            torso.castShadow = true;
+            upperBody.add(torso);
+
+            const belt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.44), goldMat);
+            belt.position.set(0, 0.22, 0);
+            const sashTrim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.40), goldMat);
+            sashTrim.position.set(0, 0.46, 0);
+            upperBody.add(belt, sashTrim);
+
+            // Head & Kazakh cap
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.08, 0.06);
+            const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.21, 0), skinMat);
+            head.castShadow = true;
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.14, 8), coatMat);
+            cap.position.y = 0.18;
+            const capTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.23, 0.05, 8), goldMat);
+            capTrim.position.y = 0.12;
+            headGroup.add(head, cap, capTrim);
+            upperBody.add(headGroup);
+
+            // Arms raised forward/up gripping the sheep over shoulders
+            [-1, 1].forEach((side) => {
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.52, 0.16), coatMat);
+                arm.position.set(side * 0.44, 0.88, 0.14);
+                arm.rotation.z = -side * 0.28;
+                arm.rotation.x = -0.52;
+                arm.castShadow = true;
+                upperBody.add(arm);
+
+                const fist = new THREE.Mesh(new THREE.DodecahedronGeometry(0.10, 0), skinMat);
+                fist.position.set(side * 0.48, 1.12, 0.28);
+                upperBody.add(fist);
+            });
+
+            // Low-poly sheep (қой) resting across the paluan's shoulders
+            const sheepGroup = new THREE.Group();
+            sheepGroup.position.set(0, 1.06, -0.08);
+            upperBody.add(sheepGroup);
+
+            const sheepBody = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 1), woolMat);
+            sheepBody.scale.set(1.55, 0.86, 0.82);
+            sheepBody.castShadow = true;
+            sheepGroup.add(sheepBody);
+
+            [-0.42, 0.0, 0.36].forEach((wx, i) => {
+                const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 - i * 0.02, 0), woolMat);
+                tuft.position.set(wx, 0.22, (i % 2 === 0 ? 0.12 : -0.10));
+                sheepGroup.add(tuft);
+            });
+
+            // Sheep head on the right side looking slightly forward
+            const sHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.21, 0), faceMat);
+            sHead.scale.set(1.2, 0.92, 0.88);
+            sHead.position.set(0.76, 0.12, 0.14);
+            sHead.castShadow = true;
+            sheepGroup.add(sHead);
+
+            // Curved horns
+            [-0.14, 0.14].forEach((hz) => {
+                const horn = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.036, 5, 10, Math.PI * 1.25), hornMat);
+                horn.position.set(0.72, 0.22, 0.14 + hz);
+                horn.rotation.y = Math.PI * 0.5;
+                sheepGroup.add(horn);
+            });
+
+            // Dangling front & rear sheep legs tucked in paluan's grip
+            [-0.45, 0.45].forEach((lx) => {
+                [-0.18, 0.18].forEach((lz) => {
+                    const sLeg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 0.11), faceMat);
+                    sLeg.position.set(lx, -0.32, lz + 0.12);
+                    sLeg.rotation.x = 0.22;
+                    sheepGroup.add(sLeg);
+                });
+            });
+
+            // Subtle energy aura ring around platform during Phase 1 energy gain
+            const auraRing = new THREE.Mesh(
+                new THREE.TorusGeometry(1.35, 0.06, 6, 24),
+                new THREE.MeshBasicMaterial({ color: PALETTE.gold, transparent: true, opacity: 0 })
+            );
+            auraRing.rotation.x = Math.PI / 2;
+            auraRing.position.set(0, 0.22, 0);
+            scene.add(auraRing);
+
+            const resize = () => {
+                const w = container.clientWidth || 600;
+                const h = container.clientHeight || 360;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            };
+            resize();
+            const ro = observeResize(container, resize);
+
+            let prev = performance.now();
+            let rafId = 0;
+
+            const ctx = {
+                squatProgress: 0,
+                squatActive: false,
+                squatNumber: 0,
+                energyFlash: 0,
+                exhausted: false,
+                setPlayerColor(pid) {
+                    const colors = [PALETTE.blue, PALETTE.red, PALETTE.green, PALETTE.orange];
+                    const hex = colors[(Math.max(1, pid || 1) - 1) % colors.length];
+                    coatMat.color.setHex(hex);
+                },
+                spawnSquatDust() {
+                    dust.spawn(-0.32, 0.20, 0.12, -0.5, 0.4);
+                    dust.spawn(0.32, 0.20, 0.12, 0.5, 0.4);
+                },
+                dispose() {
+                    cancelAnimationFrame(rafId);
+                    ro.disconnect();
+                    renderer.dispose();
+                }
+            };
+            this._ctx = ctx;
+
+            const tick = (now) => {
+                const dt = Math.min(0.05, (now - prev) / 1000);
+                prev = now;
+                const t = now * 0.001;
+
+                landscape.update(dt, 0);
+                dust.update(dt);
+
+                if (ctx.energyFlash > 0) {
+                    ctx.energyFlash = Math.max(0, ctx.energyFlash - dt * 2.2);
+                    auraRing.material.opacity = ctx.energyFlash * 0.85;
+                    auraRing.scale.setScalar(1 + (1 - ctx.energyFlash) * 0.35);
+                } else {
+                    auraRing.material.opacity = 0;
+                }
+
+                let depth = 0;
+                if (ctx.squatActive) {
+                    ctx.squatProgress += dt / 0.68;
+                    if (ctx.squatProgress >= 1) {
+                        ctx.squatProgress = 0;
+                        ctx.squatActive = false;
+                        depth = 0;
+                    } else {
+                        // Smooth down & drive up curve
+                        depth = Math.sin(ctx.squatProgress * Math.PI);
+                    }
+                }
+
+                const hipDrop = depth * 0.44;
+                const breathe = ctx.exhausted ? Math.sin(t * 5.2) * 0.025 : Math.sin(t * 2.4) * 0.015;
+                const strainShake = (ctx.squatActive && ctx.squatNumber >= 5)
+                    ? Math.sin(t * 42) * 0.018 * depth
+                    : 0;
+
+                upperBody.position.y = 1.05 - hipDrop + breathe + (ctx.energyFlash * 0.14);
+                upperBody.position.x = strainShake;
+                upperBody.rotation.x = depth * 0.22 + (ctx.exhausted ? 0.12 : 0);
+
+                // Knee & thigh flexion
+                legL.calfPivot.rotation.x = -depth * 0.58;
+                legR.calfPivot.rotation.x = -depth * 0.58;
+                legL.thighPivot.rotation.x = depth * 1.18;
+                legR.thighPivot.rotation.x = depth * 1.18;
+
+                // Sheep subtle bounce on shoulders
+                sheepGroup.position.y = 1.06 + Math.abs(depth) * 0.03;
+                sheepGroup.rotation.z = Math.sin(t * 2.1) * 0.025 + strainShake * 1.2;
+
+                renderer.render(scene, camera);
+                rafId = requestAnimationFrame(tick);
+            };
+            renderer.render(scene, camera);
+            rafId = requestAnimationFrame(tick);
+        },
+        setPlayer(playerId) {
+            if (!this._ctx) return;
+            this._ctx.setPlayerColor(playerId);
+            this._ctx.squatActive = false;
+            this._ctx.squatProgress = 0;
+            this._ctx.squatNumber = 0;
+            this._ctx.exhausted = false;
+            this._ctx.energyFlash = 0;
+        },
+        pulseEnergy() {
+            if (!this._ctx) return;
+            this._ctx.energyFlash = 1.0;
+        },
+        performSquat(squatNumber) {
+            if (!this._ctx) return;
+            this._ctx.exhausted = false;
+            this._ctx.squatNumber = squatNumber || 1;
+            this._ctx.squatProgress = 0.01;
+            this._ctx.squatActive = true;
+            this._ctx.spawnSquatDust();
+        },
+        setExhausted(isDone) {
+            if (!this._ctx) return;
+            this._ctx.exhausted = !!isDone;
+        },
+        dispose() {
+            if (this._ctx) {
+                this._ctx.dispose();
+                this._ctx = null;
+            }
+        }
+    };
+
     global.Scenes25D = {
         SteppeBgScene,
         BaigeScene,
@@ -2486,6 +4311,11 @@
         AsykScene,
         ArkanScene,
         DombraScene,
-        YurtScene
+        YurtScene,
+        SadakScene,
+        KojeScene,
+        AudaryspakScene,
+        BaganaScene,
+        KoiScene
     };
 })(window);

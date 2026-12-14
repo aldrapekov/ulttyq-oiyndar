@@ -117,14 +117,21 @@
         ru: {
             navTitle: 'Úly Dala Oıyndary',
             menuHome: '🏠 Басты бет / Главная',
-            catGames: 'Ұлттық ойындар / Игры',
-            catTools: 'Құралдар / Инструменты',
-            gameArkan: '➰ Арқан Тартыс',
-            gameBaige: '🐎 Бәйге',
-            gameAsyk: '🦴 Асық Ату',
-            gameKyzquu: '🏇 Қыз қуу',
-            gameDombra: '🪕 Домбырашы (Одиночная)',
+            catSolo: '👤 На одного',
+            catDuo: '👥 На двоих',
+            catQuad: '🏆 До 4 игроков',
+            catTools: '🛠 Инструменты',
+            gameDombra: '🪕 Домбырашы',
             gameYurt: '⛺ Киіз үй (Сборка юрты)',
+            gameKoje: '🍲 Наурыз көже',
+            gameAudaryspak: '🐎 Аударыспақ',
+            gameKyzquu: '🏇 Қыз қуу',
+            gameArkan: '➰ Арқан тартыс',
+            gameBaige: '🐎 Бәйге',
+            gameSadak: '🏹 Садақ ату',
+            gameAsyk: '🦴 Асық ату',
+            gameBagana: '🪜 Бағанаға өрмелеу',
+            gameKoi: '🐑 Қой көтеру',
             toolRandom: '📷 Случайный ученик',
             toolTraining: '🎯 Тренинг',
 
@@ -147,8 +154,14 @@
 
             stageInitialTitle: 'Сборка юрты «Киіз үй»',
             stageInitialDesc: 'Ответьте правильно на 7 вопросов, чтобы шаг за шагом собрать юрту и разжечь очаг.',
-            stageWrongTitle: 'Мастер задумался...',
-            stageWrongDesc: 'Ответ неверный — вспомним устройство юрты и попробуем следующий вопрос!',
+            stageWrongTitle: '👴 Напутствие ақсақала:',
+            stageWrongDesc: 'Не спеши, балам — крепкая юрта строится терпением и знанием!',
+            adviceSpeaker: '👴 Ақсақал:',
+            advices: [
+                'Не спеши, балам — крепкая юрта строится терпением и знанием!',
+                'Мудрый джигит всегда обдумает шаг — дерзай дальше, сынок!',
+                'Смелее, молодой мастер, светлая мысль приведёт к успеху!'
+            ],
             progressLabel: 'Сборка:',
             restartBtn: '↻ Рестарт',
             editTestBtn: '📝 Тест',
@@ -161,14 +174,21 @@
         kk: {
             navTitle: 'Úly Dala Oiyndary',
             menuHome: '🏠 Басты бет',
-            catGames: 'Ұлттық ойындар',
-            catTools: 'Құралдар',
-            gameArkan: '➰ Арқан Тартыс',
-            gameBaige: '🐎 Бәйге',
-            gameAsyk: '🦴 Асық Ату',
-            gameKyzquu: '🏇 Қыз қуу',
-            gameDombra: '🪕 Домбырашы (Жеке)',
+            catSolo: '👤 Бір ойыншыға',
+            catDuo: '👥 Екі ойыншыға',
+            catQuad: '🏆 4 ойыншыға дейін',
+            catTools: '🛠 Құралдар',
+            gameDombra: '🪕 Домбырашы',
             gameYurt: '⛺ Киіз үй (Құрастыру)',
+            gameKoje: '🍲 Наурыз көже',
+            gameAudaryspak: '🐎 Аударыспақ',
+            gameKyzquu: '🏇 Қыз қуу',
+            gameArkan: '➰ Арқан тартыс',
+            gameBaige: '🐎 Бәйге',
+            gameSadak: '🏹 Садақ ату',
+            gameAsyk: '🦴 Асық ату',
+            gameBagana: '🪜 Бағанаға өрмелеу',
+            gameKoi: '🐑 Қой көтеру',
             toolRandom: '📷 Кездейсоқ оқушы',
             toolTraining: '🎯 Тренинг',
 
@@ -191,8 +211,14 @@
 
             stageInitialTitle: '«Киіз үй» құрастыру',
             stageInitialDesc: 'Киіз үйді кезең-кезеңмен құрастырып, ошақ жағу үшін 7 сұраққа дұрыс жауап беріңіз.',
-            stageWrongTitle: 'Шебер ойланып қалды...',
-            stageWrongDesc: 'Жауап қате — киіз үй құрылымын еске түсіріп, келесі сұраққа өтейік!',
+            stageWrongTitle: '👴 Ақсақалдың батасы:',
+            stageWrongDesc: 'Балам, асықпа — берік киіз үй сабыр мен білімнен құралады!',
+            adviceSpeaker: '👴 Ақсақал:',
+            advices: [
+                'Балам, асықпа — берік киіз үй сабыр мен білімнен құралады!',
+                'Ер жігіт ойланып қадам басады — қайта байқап көр, балам!',
+                'Ақ бата мен еңбек жолыңды ашады, жас шебер, алға!'
+            ],
             progressLabel: 'Барысы:',
             restartBtn: '↻ Қайта бастау',
             editTestBtn: '📝 Тест',
@@ -205,14 +231,21 @@
         en: {
             navTitle: 'Úly Dala Oiyndary',
             menuHome: '🏠 Home',
-            catGames: 'National Games',
-            catTools: 'Tools',
+            catSolo: '👤 Solo',
+            catDuo: '👥 2 Players',
+            catQuad: '🏆 Up to 4',
+            catTools: '🛠 Tools',
+            gameDombra: '🪕 Dómbyrashy',
+            gameYurt: '⛺ Kiiz Ui (Yurt)',
+            gameKoje: '🍲 Nauryz Koje',
+            gameAudaryspak: '🐎 Audaryspak',
+            gameKyzquu: '🏇 Kyz Quu',
             gameArkan: '➰ Arkan Tartys',
             gameBaige: '🐎 Baige',
+            gameSadak: '🏹 Sadak Atu',
             gameAsyk: '🦴 Asyk Atu',
-            gameKyzquu: '🏇 Kyz Quu',
-            gameDombra: '🪕 Dómbyrashy (Solo)',
-            gameYurt: '⛺ Kiiz Ui (Build a Yurt)',
+            gameBagana: '🪜 Pole Climb',
+            gameKoi: '🐑 Qoi Koteru',
             toolRandom: '📷 Random Student',
             toolTraining: '🎯 Training',
 
@@ -235,8 +268,14 @@
 
             stageInitialTitle: 'Kiiz Ui Yurt Assembly',
             stageInitialDesc: 'Answer 7 questions correctly to assemble the traditional yurt step by step and light the hearth.',
-            stageWrongTitle: 'Craftsman is thinking...',
-            stageWrongDesc: 'Incorrect answer — let us recall how the yurt fits together and try the next question!',
+            stageWrongTitle: '👴 Elder Aksakal\'s blessing:',
+            stageWrongDesc: 'Take your time, my son — a sturdy yurt is raised with wisdom and patience!',
+            adviceSpeaker: '👴 Aksakal:',
+            advices: [
+                'Take your time, my son — a sturdy yurt is raised with wisdom and patience!',
+                'A true builder reflects before each step — try the next question!',
+                'Keep your spirit high, young craftsman, knowledge lights the way!'
+            ],
             progressLabel: 'Progress:',
             restartBtn: '↻ Restart',
             editTestBtn: '📝 Quiz',
@@ -441,9 +480,74 @@
         try {
             s.pause();
             s.currentTime = 0;
-            s.volume = 0.25;
+            s.volume = 0.28;
             s.play().catch(() => {});
         } catch (e) {}
+    }
+
+    const BGM_VOLUME = 0.16;
+    let bgmUnlockBound = false;
+    let bgmUnloadBound = false;
+
+    function getBgmElement() {
+        return document.getElementById('bgm');
+    }
+
+    function detachBgmUnlock() {
+        if (!bgmUnlockBound) return;
+        bgmUnlockBound = false;
+        ['pointerdown', 'keydown', 'click'].forEach((evt) => {
+            document.removeEventListener(evt, handleBgmUnlock, true);
+        });
+    }
+
+    function handleBgmUnlock() {
+        startBgm();
+    }
+
+    function startBgm() {
+        const bgm = getBgmElement();
+        if (!bgm) return;
+        bgm.loop = true;
+        bgm.volume = BGM_VOLUME;
+        if (!bgm.paused) {
+            detachBgmUnlock();
+            return;
+        }
+        try {
+            const playPromise = bgm.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    detachBgmUnlock();
+                }).catch(() => {});
+            } else {
+                detachBgmUnlock();
+            }
+        } catch (e) {}
+    }
+
+    function stopBgm() {
+        detachBgmUnlock();
+        const bgm = getBgmElement();
+        if (!bgm) return;
+        try {
+            bgm.pause();
+            bgm.currentTime = 0;
+        } catch (e) {}
+    }
+
+    function bindBgmLifecycle() {
+        if (!bgmUnlockBound) {
+            bgmUnlockBound = true;
+            ['pointerdown', 'keydown', 'click'].forEach((evt) => {
+                document.addEventListener(evt, handleBgmUnlock, { capture: true, passive: true });
+            });
+        }
+        if (!bgmUnloadBound) {
+            bgmUnloadBound = true;
+            global.addEventListener('pagehide', stopBgm);
+            global.addEventListener('beforeunload', stopBgm);
+        }
     }
 
     const yurtGame = {
@@ -454,9 +558,13 @@
         locked: false,
         started: false,
         bannerState: 'initial', // 'initial' | 'stage' | 'wrong'
+        adviceIdx: 0,
+        adviceTimer: null,
 
         init() {
             this.applyLanguage();
+            bindBgmLifecycle();
+            startBgm();
             if (global.Scenes25D && global.Scenes25D.YurtScene) {
                 global.Scenes25D.YurtScene.init(document.getElementById('yurt-scene-3d'));
             }
@@ -573,16 +681,20 @@
             if (!res || !res.valid) return;
             this.questions = res.questions;
             this.started = true;
+            startBgm();
             this.closeSetupModal();
             this.startRound();
         },
 
         startRound() {
             if (!this.questions || this.questions.length === 0) return;
+            startBgm();
             this.stage = 0;
             this.currentQIndex = 0;
             this.locked = false;
             this.bannerState = 'initial';
+            this.adviceIdx = 0;
+            this.hideAdviceBubble();
 
             const winModal = document.getElementById('yurt-win-modal');
             if (winModal) winModal.classList.remove('active');
@@ -620,8 +732,9 @@
             if (bannerEl) bannerEl.classList.remove('is-wrong', 'is-complete');
 
             if (this.bannerState === 'wrong') {
+                const adviceList = t.advices || [t.stageWrongDesc];
                 titleEl.innerText = t.stageWrongTitle;
-                descEl.innerText = t.stageWrongDesc;
+                descEl.innerText = adviceList[this.adviceIdx % adviceList.length];
                 if (bannerEl) bannerEl.classList.add('is-wrong');
             } else if (this.stage > 0 && this.stage <= YURT_STAGES.length) {
                 const st = YURT_STAGES[this.stage - 1][lang] || YURT_STAGES[this.stage - 1].ru;
@@ -632,6 +745,27 @@
                 titleEl.innerText = t.stageInitialTitle;
                 descEl.innerText = t.stageInitialDesc;
             }
+        },
+
+        showAdviceBubble() {
+            const bubble = document.getElementById('yurt-advice-bubble');
+            if (!bubble) return;
+            const t = YURT_UI[getLang()];
+            const list = t.advices || [t.stageWrongDesc];
+            const msg = list[this.adviceIdx % list.length];
+            bubble.innerHTML = `<span class="scene-advice-speaker">${t.adviceSpeaker}</span><span>${msg}</span>`;
+            bubble.classList.add('active');
+            if (this.adviceTimer) clearTimeout(this.adviceTimer);
+            this.adviceTimer = setTimeout(() => this.hideAdviceBubble(), 2550);
+        },
+
+        hideAdviceBubble() {
+            if (this.adviceTimer) {
+                clearTimeout(this.adviceTimer);
+                this.adviceTimer = null;
+            }
+            const bubble = document.getElementById('yurt-advice-bubble');
+            if (bubble) bubble.classList.remove('active');
         },
 
         loadQuestion() {
@@ -660,6 +794,7 @@
                 playSound('correct');
                 this.stage = Math.min(this.totalStages, this.stage + 1);
                 this.bannerState = 'stage';
+                this.hideAdviceBubble();
 
                 if (global.Scenes25D && global.Scenes25D.YurtScene) {
                     global.Scenes25D.YurtScene.setStage(this.stage, true);
@@ -684,7 +819,9 @@
             } else {
                 playSound('wrong');
                 this.bannerState = 'wrong';
+                this.adviceIdx = (this.adviceIdx + 1) % 3;
                 this.updateStageBanner();
+                this.showAdviceBubble();
 
                 if (global.Scenes25D && global.Scenes25D.YurtScene) {
                     global.Scenes25D.YurtScene.triggerThink();

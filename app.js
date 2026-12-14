@@ -107,9 +107,13 @@ const app = {
 
     initSettings() {
         const { modeEl, playersEl, diffEl } = this._getSelects();
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameType = urlParams.get('game') || 'arkan';
         if (modeEl && modeEl.id === 'select-param-1') {
+            const supportsMixed = (gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi');
             modeEl.innerHTML = `
                 <option value="pve" data-i18n="optPve">игрок vs ИИ</option>
+                ${supportsMixed ? '<option value="mixed" data-i18n="optMixed">смешанный (игроки + ИИ)</option>' : ''}
                 <option value="pvp" data-i18n="optPvp">игрок vs игрок</option>
             `;
         }
@@ -147,6 +151,9 @@ const app = {
         this.mode = localStorage.getItem('gameMode') || 'pve';
         const { modeEl, playersEl, diffEl, langEl } = this._getSelects();
         if (modeEl) {
+            if (!modeEl.querySelector(`option[value="${this.mode}"]`)) {
+                this.mode = 'pve';
+            }
             modeEl.value = this.mode;
             if (langEl) langEl.value = getAppLang();
             if (diffEl) diffEl.value = localStorage.getItem('gameDiff') || 'medium';
@@ -165,16 +172,30 @@ const app = {
 
         const navTitleEl = document.getElementById('top-nav-title');
         if (navTitleEl) {
-            const topTitles = { 'arkan': 'ARQAN TARTYS', 'baige': 'BÁIGE', 'asyk': 'ASYQ ATU', 'kyzquu': 'QYZ QUU' };
+            const topTitles = {
+                'arkan': 'ARQAN TARTYS',
+                'baige': 'BÁIGE',
+                'asyk': 'ASYQ ATU',
+                'kyzquu': 'QYZ QUU',
+                'sadak': 'SADAQ ATU',
+                'koje': 'NAURYZ KÓJE',
+                'audaryspak': 'AUDARYSPAQ',
+                'bagana': 'BAǴANAǴA ÓRMELEU',
+                'koi': 'QOÍ KÓTERÝ'
+            };
             navTitleEl.innerText = topTitles[gameType] || 'ÚLY DALA OIYNDARY';
         }
 
         const { playersWrap, diffWrap } = this._getSelects();
-        if (diffWrap && gameType !== 'dombra') {
-            diffWrap.style.display = isPve ? 'flex' : 'none';
+        if (diffWrap && gameType !== 'dombra' && gameType !== 'koje') {
+            diffWrap.style.display = (isPve || ((gameType === 'asyk' || gameType === 'bagana') && this.mode === 'mixed') || gameType === 'sadak' || gameType === 'koi') ? 'flex' : 'none';
         }
-        if (playersWrap && gameType !== 'dombra') {
-            playersWrap.style.display = (isPve || gameType !== 'baige') ? 'none' : 'flex';
+        if (playersWrap && gameType !== 'dombra' && gameType !== 'koje') {
+            if (gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi') {
+                playersWrap.style.display = 'flex';
+            } else {
+                playersWrap.style.display = (isPve || gameType !== 'baige') ? 'none' : 'flex';
+            }
         }
 
         let p2Name = isPve ? t.bot : t.p + ' 2';
@@ -274,9 +295,19 @@ const arkanGame = {
     },
     check(team, val, corr, btn) {
         if(!this.active) return;
-        if(val == corr) { playSnd('correct'); this.score += (team === 'a' ? -1 : 1); } 
-        else { playSnd('wrong'); btn.style.background = '#555'; setTimeout(()=> btn.style.background='', 300); this.score += (team === 'a' ? 1 : -1); }
-        this.updateVisuals(); if(this.active) this.nextQ(team);
+        if(val == corr) {
+            playSnd('correct');
+            this.score += (team === 'a' ? -1 : 1);
+            this.updateVisuals();
+        } else {
+            // При ошибке оставляем текущую позицию каната без штрафного сдвига в пользу соперников
+            playSnd('wrong');
+            if (btn) {
+                btn.style.background = '#555';
+                setTimeout(() => btn.style.background = '', 300);
+            }
+        }
+        if(this.active) this.nextQ(team);
     },
     updateVisuals() {
         const lang = getAppLang();
@@ -349,105 +380,7 @@ const baigeGame = {
     }
 };
 
-// --- ЛОГИКА АСЫҚ АТУ ---
-const asykGame = {
-    p1: { ammo: 10, score: 0 }, p2: { ammo: 10, score: 0 }, active: false,
-    start() {
-        this.active = true; document.getElementById('modal').classList.remove('active');
-        this.p1 = { ammo: 10, score: 0 }; this.p2 = { ammo: 10, score: 0 };
-        if (window.Scenes25D && Scenes25D.AsykScene) {
-            Scenes25D.AsykScene.init(document.getElementById('asyk-arena-3d'));
-        }
-        for(let i=1; i<=2; i++) {
-            this.updateStats(i);
-        }
-        this.nextQ(1); if(app.mode === 'pvp') this.nextQ(2);
-    },
-    disablePlayerControls(id) {
-        const div = document.getElementById(`as-opt-${id}`);
-        if (!div) return;
-        div.querySelectorAll('button').forEach(btn => {
-            btn.disabled = true;
-            btn.classList.add('is-disabled');
-        });
-    },
-    updateStats(id) {
-        const lang = getAppLang();
-        const p = id === 1 ? this.p1 : this.p2;
-        p.ammo = Math.max(0, p.ammo);
-        setTxt(`as-hand-${id}`, UI[lang].hand + p.ammo);
-        setTxt(`as-score-${id}`, UI[lang].hit + p.score);
-        if (p.ammo <= 0) {
-            this.disablePlayerControls(id);
-        }
-    },
-    nextQ(id) {
-        if (!this.active) return;
-        const p = id===1 ? this.p1 : this.p2;
-        if (p.ammo <= 0) {
-            this.disablePlayerControls(id);
-            return;
-        }
-        const data = generateQuestionData(); setTxt(`as-q-${id}`, data.text);
-        const div = document.getElementById(`as-opt-${id}`);
-        if(div) { div.innerHTML = ''; data.options.forEach(opt => { let b = document.createElement('button'); b.className = 'asyk-btn'; b.innerText = opt; b.onclick = () => this.check(id, opt, data.correct, b); div.appendChild(b); }); }
-        if(app.mode === 'pve' && id === 1) startPveTimer('as-timer', () => {
-            if (!this.active || this.p1.ammo <= 0) return;
-            if (window.Scenes25D && Scenes25D.AsykScene) {
-                Scenes25D.AsykScene.throwAsyk(2, true, this.p2.score);
-            }
-            this.applyScore(2); this.checkEnd();
-        });
-    },
-    check(id, val, corr, btn) {
-        const p = id === 1 ? this.p1 : this.p2;
-        if(!this.active || p.ammo <= 0) return;
-        if(val == corr) {
-            playSnd('correct');
-            const targetIdx = id === 1 ? this.p1.score : this.p2.score;
-            if (window.Scenes25D && Scenes25D.AsykScene) {
-                Scenes25D.AsykScene.throwAsyk(id, true, targetIdx);
-            }
-            this.applyScore(id);
-        } else {
-            playSnd('wrong');
-            if (btn) { btn.style.background = '#555'; setTimeout(() => { btn.style.background = ''; }, 300); }
-            if (window.Scenes25D && Scenes25D.AsykScene) {
-                Scenes25D.AsykScene.throwAsyk(id, false, 0);
-            }
-            if(app.mode === 'pve' && id === 1) {
-                if (window.Scenes25D && Scenes25D.AsykScene) {
-                    Scenes25D.AsykScene.throwAsyk(2, true, this.p2.score);
-                }
-                this.applyScore(2);
-            } else {
-                p.ammo = Math.max(0, p.ammo - 1);
-                this.updateStats(id);
-            }
-        }
-        this.checkEnd(id);
-    },
-    applyScore(id) {
-        const p = id===1 ? this.p1 : this.p2;
-        if(app.mode === 'pve' && id === 2) { this.p1.ammo = Math.max(0, this.p1.ammo - 1); } else { p.ammo = Math.max(0, p.ammo - 1); }
-        p.score++; this.updateStats(1); this.updateStats(2);
-    },
-    checkEnd(lastId = 1) {
-        if(!this.active) return;
-        if (this.p1.ammo <= 0) this.disablePlayerControls(1);
-        if (this.p2.ammo <= 0) this.disablePlayerControls(2);
-        let isEnd = (app.mode === 'pve' && this.p1.ammo <= 0) || (app.mode === 'pvp' && this.p1.ammo <= 0 && this.p2.ammo <= 0);
-        if (isEnd) {
-            this.active = false; stopTimer();
-            this.disablePlayerControls(1); this.disablePlayerControls(2);
-            const lang = getAppLang();
-            let text = this.p1.score > this.p2.score ? UI[lang].p + " 1" + UI[lang].win : (this.p2.score > this.p1.score ? (app.mode==='pve'?UI[lang].bot:UI[lang].p + " 2") + UI[lang].win : UI[lang].draw);
-            setTimeout(() => app.showWin(text), 450);
-        } else {
-            if(app.mode === 'pve') this.nextQ(1); else if (lastId === 1 && this.p1.ammo > 0) this.nextQ(1); else if (lastId === 2 && this.p2.ammo > 0) this.nextQ(2);
-        }
-    }
-};
+// Логика «Асық Ату» вынесена в asyk.js (поддержка 2–4 игроков)
 
 // --- ЛОГИКА ҚЫЗ ҚУУ (Погоня по разрыву на 2.5D-сцене Three.js) ---
 const kyzquuGame = {
@@ -549,7 +482,6 @@ document.addEventListener('DOMContentLoaded', () => {
     app.updateInterface(); 
     if (document.getElementById('arkan-screen')) arkanGame.start();
     if (document.getElementById('baige-screen')) baigeGame.start();
-    if (document.getElementById('asyk-screen')) asykGame.start();
     if (document.getElementById('kyzquu-screen')) kyzquuGame.start();
     const bgm = document.getElementById('bgm'); if (bgm && bgm.paused) { bgm.volume = 0.3; bgm.play().catch(()=>{}); }
 });

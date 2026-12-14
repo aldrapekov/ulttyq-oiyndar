@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
     <div id="spinning-pattern"></div>
 
     <div id="rotate-screen" class="rotate-overlay">
@@ -34,23 +35,33 @@
     <div class="dark-overlay" id="dark-overlay" onclick="toggleSidebar()"></div>
     <nav class="sidebar" id="sidebar">
         <button class="close-sidebar" onclick="toggleSidebar()">✖</button>
-        <a class="sidebar-item" href="index.html" style="color: #8e24aa; border-bottom: 2px solid #eee; margin-bottom: 10px;" data-yurt-i18n="menuHome">🏠 Басты бет / Главная</a>
+        <a class="sidebar-item" href="index.html" style="color: #8e24aa;" data-yurt-i18n="menuHome">🏠 Басты бет / Главная</a>
 
-        <div class="sidebar-category" onclick="toggleSubmenu('submenu-games', 'arrow-games')">
-            <span data-yurt-i18n="catGames">Ұлттық ойындар / Игры</span><span class="category-arrow open" id="arrow-games">▼</span>
-        </div>
-        <div class="submenu open" id="submenu-games">
-            <a class="sidebar-item" href="menu.html?game=arkan" data-yurt-i18n="gameArkan">➰ Арқан Тартыс</a>
-            <a class="sidebar-item" href="menu.html?game=baige" data-yurt-i18n="gameBaige">🐎 Бәйге</a>
-            <a class="sidebar-item" href="menu.html?game=asyk" data-yurt-i18n="gameAsyk">🦴 Асық Ату</a>
-            <a class="sidebar-item" href="menu.html?game=kyzquu" data-yurt-i18n="gameKyzquu">🏇 Қыз қуу</a>
-            <a class="sidebar-item" href="dombra.html" style="color: #00B1C1;" data-yurt-i18n="gameDombra">🪕 Домбырашы (Одиночная)</a>
+        <div class="sidebar-category"><span data-yurt-i18n="catSolo">👤 На одного</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=dombra" data-yurt-i18n="gameDombra">🪕 Домбырашы</a>
             <a class="sidebar-item" href="yurt.html" style="color: #8e24aa;" data-yurt-i18n="gameYurt">⛺ Киіз үй (Сборка юрты)</a>
+            <a class="sidebar-item" href="menu.html?game=koje" data-yurt-i18n="gameKoje">🍲 Наурыз көже</a>
         </div>
-        <div class="sidebar-category" style="margin-top: 10px;" onclick="toggleSubmenu('submenu-tools', 'arrow-tools')">
-            <span data-yurt-i18n="catTools">Құралдар / Инструменты</span><span class="category-arrow" id="arrow-tools">▼</span>
+
+        <div class="sidebar-category"><span data-yurt-i18n="catDuo">👥 На двоих</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=audaryspak" data-yurt-i18n="gameAudaryspak">🐎 Аударыспақ</a>
+            <a class="sidebar-item" href="menu.html?game=kyzquu" data-yurt-i18n="gameKyzquu">🏇 Қыз қуу</a>
+            <a class="sidebar-item" href="menu.html?game=arkan" data-yurt-i18n="gameArkan">➰ Арқан тартыс</a>
         </div>
-        <div class="submenu" id="submenu-tools">
+
+        <div class="sidebar-category"><span data-yurt-i18n="catQuad">🏆 До 4 игроков</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
+            <a class="sidebar-item" href="menu.html?game=baige" data-yurt-i18n="gameBaige">🐎 Бәйге</a>
+            <a class="sidebar-item" href="menu.html?game=sadak" data-yurt-i18n="gameSadak">🏹 Садақ ату</a>
+            <a class="sidebar-item" href="menu.html?game=asyk" data-yurt-i18n="gameAsyk">🦴 Асық ату</a>
+            <a class="sidebar-item" href="menu.html?game=bagana" data-yurt-i18n="gameBagana">🪜 Бағанаға өрмелеу</a>
+            <a class="sidebar-item" href="menu.html?game=koi" data-yurt-i18n="gameKoi">🐑 Қой көтеру</a>
+        </div>
+
+        <div class="sidebar-category"><span data-yurt-i18n="catTools">🛠 Инструменты</span><span class="category-arrow">▸</span></div>
+        <div class="submenu">
             <a class="sidebar-item" href="selector.html" data-yurt-i18n="toolRandom">📷 Случайный ученик</a>
             <a class="sidebar-item" href="https://aldrapekov.github.io/trening/" data-yurt-i18n="toolTraining">🎯 Тренинг</a>
         </div>
@@ -81,6 +92,7 @@
 
             <!-- 2.5D-сцена поэтапной сборки юрты -->
             <div class="yurt-media-zone">
+                <div class="scene-advice-bubble" id="yurt-advice-bubble"></div>
                 <div id="yurt-scene-3d" style="width: 100%; height: 100%;"></div>
             </div>
 
@@ -136,5 +148,6 @@
             document.getElementById(arrowId).classList.toggle('open');
         }
     </script>
+    <script src="sidebar.js"></script>
 </body>
 </html>
