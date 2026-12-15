@@ -1678,3 +1678,79 @@ select { padding: 12px; font-size: 1rem; width: 100%; border-radius: 8px; border
         gap: 6px;
     }
 }
+
+
+/* --- АДАПТИВНЫЙ ПОДВАЛ ПЛАТФОРМЫ (<footer>) --- */
+body:has(.site-footer.is-compact) > .screen,
+body:has(.site-footer.is-compact) > .content-area {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: auto !important;
+}
+
+body:has(.site-footer.is-home) .content-overlay {
+    padding-bottom: 42px;
+    overflow-y: auto;
+}
+
+.site-footer {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--font-main);
+    font-weight: 400;
+    flex-shrink: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.site-footer-copy {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+/* Стиль для index.html и menu.html */
+.site-footer.is-home {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, rgba(26, 35, 126, 0.92), rgba(142, 36, 170, 0.92));
+    border-top: 2px solid var(--gold);
+    color: rgba(255, 255, 255, 0.94);
+    padding: 6px 20px;
+    font-size: 12.5px;
+    line-height: 1.25;
+    box-shadow: 0 -3px 14px rgba(15, 23, 42, 0.25);
+}
+
+/* Ультра-компактная 1-строчная полоса для игровых страниц и selector.html */
+.site-footer.is-compact {
+    background: #0f172a;
+    border-top: 1px solid rgba(255, 218, 68, 0.65);
+    color: rgba(226, 232, 240, 0.9);
+    padding: 3px 14px;
+    min-height: 22px;
+    font-size: 11.5px;
+    line-height: 1.2;
+}
+
+@media screen and (max-width: 900px) {
+    .site-footer.is-home {
+        padding: 5px 12px;
+        font-size: 12px;
+    }
+    .site-footer.is-compact {
+        padding: 3px 10px;
+        font-size: 11px;
+    }
+}
+
+@media screen and (orientation: portrait) and (max-width: 900px) {
+    .site-footer {
+        display: none !important;
+    }
+}
