@@ -104,21 +104,32 @@
                         <option value="10">10</option>
                     </select>
                 </div>
-                
-                <div style="flex: 1; color: #666; font-size: 0.9rem; display: flex; align-items: flex-end; padding-bottom: 10px;" data-i18n="comingSoon">
-                    сюда еще что-нибудь придумаю
+
+                <!-- ПЯТЫЙ СЕЛЕКТОР (Фоновый күй для игр с #bgm) -->
+                <div class="control-group" id="group-kui">
+                    <span class="control-label" id="label-kui" data-i18n="labelBgmKui">фоновый күй</span>
+                    <select class="control-select" id="select-bgm-kui">
+                        <option value="bgm.mp3" data-i18n="kuiDefault">Стандартная мелодия</option>
+                        <option value="adai.mp3">Құрманғазы — Адай</option>
+                        <option value="balbyrauyn.mp3">Құрманғазы — Балбырауын</option>
+                        <option value="erke.mp3">Ә. Желдібаев — Ерке сылқым</option>
+                        <option value="saryarka.mp3">Құрманғазы — Сарыарқа</option>
+                        <option value="none" data-i18n="kuiNone">Без музыки</option>
+                    </select>
                 </div>
             </div>
 
+            <div class="setup-mode-note" id="setup-mode-note" style="display: none;"></div>
+
             <div class="step-title" data-i18n="step1"><b>Шаг 1:</b> Скопируйте задание и отправьте его в ChatGPT, Яндекс Алису или Gemini вместе с материалом урока.</div>
-            <textarea id="prompt-to-copy" class="step-textarea" data-i18n-val="promptText" readonly style="height: 80px; background: #f8f9fa;">Ты профессиональный учитель. Составь 30 тестовых вопросов по моему тексту. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]</textarea>
+            <textarea id="prompt-to-copy" class="step-textarea step-textarea-prompt" data-i18n-val="promptText" readonly>Ты профессиональный учитель. Составь 30 тестовых вопросов по моему тексту. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]</textarea>
 
             <div class="step-title" data-i18n="step2"><b>Шаг 2:</b> Скопируйте ответ от ИИ, вставьте сюда и загрузите в игру.</div>
-            <textarea id="ai-json-result" class="step-textarea" placeholder="[ { ... } ]" style="height: 100px;"></textarea>
+            <textarea id="ai-json-result" class="step-textarea step-textarea-input" placeholder="[ { ... } ]"></textarea>
 
             <div class="buttons-row">
-                <button class="action-btn" onclick="copyPrompt()" data-i18n="btnCopy">Скопировать задание для ИИ</button>
-                <button class="action-btn" onclick="launchGame()" data-i18n="btnSave">Сохранить и перейти в игру</button>
+                <button type="button" class="action-btn" id="btn-copy-prompt" onclick="copyPrompt()" data-i18n="btnCopy">Скопировать задание для ИИ</button>
+                <button type="button" class="action-btn is-launch" onclick="launchGame()" data-i18n="btnSave">Сохранить и перейти в игру</button>
             </div>
             
         </div>
@@ -138,17 +149,19 @@
                 gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
                 catTools: "🛠 Инструменты", toolRandom: "📷 Случайный ученик", toolTraining: "🎯 Тренинг",
                 
-                labelMode: "РЕЖИМ", optPve: "игрок vs ИИ", optMixed: "смешанный (игроки + ИИ)", optPvp: "игрок vs игрок",
-                labelPlayers: "ИГРОКИ", labelTimer: "ТАЙМЕР", labelTimerSec: "ТАЙМЕР (СЕК, 5–120)", labelPhaseTimer: "ФАЗА 1 (СЕК, 10–120)", labelArrows: "СТРЕЛЫ",
+                labelMode: "РЕЖИМ", optPve: "1 игрок vs ИИ", optMixed: "смешанный (игроки + ИИ)", optPvp: "игрок vs игрок",
+                labelPlayers: "УЧАСТНИКИ", opt2Players: "2 участника", opt3Players: "3 участника", opt4Players: "4 участника",
+                labelTimer: "ТАЙМЕР", labelTimerSec: "ТАЙМЕР (СЕК, 5–120)", labelPhaseTimer: "ФАЗА 1 (СЕК, 10–120)", labelArrows: "СТРЕЛЫ",
+                labelBgmKui: "ФОНОВЫЙ КЮЙ", kuiDefault: "Стандартная мелодия", kuiNone: "Без музыки",
+                labelDombraKui: "КЮЙ (МЕЛОДИЯ)", labelStreak: "СЕРИЯ ПОБЕДЫ", streak5: "5 ответов", streak7: "7 ответов (стандарт)", streak10: "10 ответов (сложно)",
                 optEasy: "6 сек", optMedium: "5 сек", optHard: "4 сек", optImpossible: "3 сек",
-                comingSoon: "сюда еще что-нибудь придумаю",
                 step1: "<b>Шаг 1:</b> Скопируйте задание и отправьте его в ChatGPT, Яндекс Алису или Gemini вместе с материалом урока.",
                 promptText: 'Ты профессиональный учитель. Составь 30 тестовых вопросов по моему тексту. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]',
                 promptTextKoje: 'Ты профессиональный учитель. Составь 7 (или больше) тестовых вопросов по моему тексту для 7 этапов приготовления Наурыз көже. Формат ответа - СТРОГО валидный JSON массив, без лишних слов и без маркдауна. Структура: {"q": "Вопрос", "correct": "Правильный", "wrong": ["Неверный 1", "Неверный 2", "Неверный 3"]}. Текст урока: [ВСТАВЬТЕ ТЕКСТ]',
                 kojeSetupNote: "🍲 Режим «Наурыз көже»: 7 последовательных шагов приготовления. Вставьте свой тест или оставьте поле пустым для стандартных вопросов.",
                 koiSetupNote: "🐑 Режим «Қой көтеру»: Фаза 1 — набор энергии за время (+15/+10/+5), Фаза 2 — приседания со стоимостью 1, 2, 3...",
                 step2: "<b>Шаг 2:</b> Скопируйте ответ от ИИ, вставьте сюда и загрузите в игру.",
-                btnCopy: "Скопировать задание для ИИ", btnSave: "Сохранить и перейти в игру"
+                btnCopy: "Скопировать задание для ИИ", btnCopied: "✓ Скопировано!", btnSave: "Сохранить и перейти в игру"
             },
             kk: {
                 navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Басты бет",
@@ -158,17 +171,19 @@
                 gameBaige: "🐎 Бәйге", gameSadak: "🏹 Садақ ату", gameAsyk: "🦴 Асық ату", gameBagana: "🪜 Бағанаға өрмелеу", gameKoi: "🐑 Қой көтеру",
                 catTools: "🛠 Құралдар", toolRandom: "📷 Кездейсоқ оқушы", toolTraining: "🎯 Тренинг",
                 
-                labelMode: "РЕЖИМ", optPve: "ойыншы vs ЖИ", optMixed: "аралас (ойыншылар + ЖИ)", optPvp: "ойыншы vs ойыншы",
-                labelPlayers: "ОЙЫНШЫЛАР", labelTimer: "УАҚЫТ", labelTimerSec: "УАҚЫТ (СЕК, 5–120)", labelPhaseTimer: "1-КЕЗЕҢ (СЕК, 10–120)", labelArrows: "ЖЕБЕ САНЫ",
+                labelMode: "РЕЖИМ", optPve: "1 ойыншы vs ЖИ", optMixed: "аралас (ойыншылар + ЖИ)", optPvp: "ойыншы vs ойыншы",
+                labelPlayers: "ҚАТЫСУШЫЛАР", opt2Players: "2 қатысушы", opt3Players: "3 қатысушы", opt4Players: "4 қатысушы",
+                labelTimer: "УАҚЫТ", labelTimerSec: "УАҚЫТ (СЕК, 5–120)", labelPhaseTimer: "1-КЕЗЕҢ (СЕК, 10–120)", labelArrows: "ЖЕБЕ САНЫ",
+                labelBgmKui: "ФОНДЫҚ КҮЙ", kuiDefault: "Әдепкі әуен", kuiNone: "Музыкасыз",
+                labelDombraKui: "КҮЙ ТАҢДАУ", labelStreak: "ЖЕҢІС СЕРИЯСЫ", streak5: "5 жауап", streak7: "7 жауап (қалыпты)", streak10: "10 жауап (күрделі)",
                 optEasy: "6 сек", optMedium: "5 сек", optHard: "4 сек", optImpossible: "3 сек",
-                comingSoon: "бұл жерге тағы бірдеңе ойлап табармын",
                 step1: "<b>1-қадам:</b> Тапсырманы көшіріп, оны сабақ материалымен бірге ChatGPT, Яндекс Алиса немесе Gemini-ге жіберіңіз.",
                 promptText: 'Сен кәсіби мұғалімсің. Менің мәтінім бойынша 30 тест сұрағын құрастыр. Жауап форматы - ҚАТАҢ түрде валидті JSON массиві, артық сөздерсіз және маркдаунсыз. Құрылымы: {"q": "Сұрақ", "correct": "Дұрыс", "wrong": ["Қате 1", "Қате 2", "Қате 3"]}. Сабақ мәтіні: [МӘТІНДІ ЕНГІЗІҢІЗ]',
                 promptTextKoje: 'Сен кәсіби мұғалімсің. Наурыз көже дайындаудың 7 кезеңіне арнап менің мәтінім бойынша 7 (немесе одан көп) тест сұрағын құрастыр. Жауап форматы - ҚАТАҢ түрде валидті JSON массиві, артық сөздерсіз және маркдаунсыз. Құрылымы: {"q": "Сұрақ", "correct": "Дұрыс", "wrong": ["Қате 1", "Қате 2", "Қате 3"]}. Сабақ мәтіні: [МӘТІНДІ ЕНГІЗІҢІЗ]',
                 kojeSetupNote: "🍲 «Наурыз көже» режимі: дайындаудың 7 кезеңі. Өз тестіңізді енгізіңіз немесе стандартты сұрақтар үшін бос қалдырыңыз.",
                 koiSetupNote: "🐑 «Қой көтеру» режимі: 1-кезең — жылдамдыққа қарай қуат жинау (+15/+10/+5), 2-кезең — құны 1, 2, 3... артатын отырып-тұру.",
                 step2: "<b>2-қадам:</b> ЖИ жауабын көшіріп, осында енгізіңіз және ойынға жүктеңіз.",
-                btnCopy: "ЖИ үшін тапсырманы көшіру", btnSave: "Сақтау және ойынға өту"
+                btnCopy: "ЖИ үшін тапсырманы көшіру", btnCopied: "✓ Көшірілді!", btnSave: "Сақтау және ойынға өту"
             },
             en: {
                 navTitle: "Úly Dala Oiyndary", menuHome: "🏠 Home",
@@ -178,17 +193,19 @@
                 gameBaige: "🐎 Baige", gameSadak: "🏹 Sadak Atu", gameAsyk: "🦴 Asyk Atu", gameBagana: "🪜 Pole Climb", gameKoi: "🐑 Qoi Koteru",
                 catTools: "🛠 Tools", toolRandom: "📷 Random Student", toolTraining: "🎯 Training",
                 
-                labelMode: "MODE", optPve: "player vs AI", optMixed: "mixed (players + AI)", optPvp: "player vs player",
-                labelPlayers: "PLAYERS", labelTimer: "TIMER", labelTimerSec: "TIMER (SEC, 5–120)", labelPhaseTimer: "PHASE 1 (SEC, 10–120)", labelArrows: "ARROWS",
+                labelMode: "MODE", optPve: "1 player vs AI", optMixed: "mixed (players + AI)", optPvp: "player vs player",
+                labelPlayers: "PARTICIPANTS", opt2Players: "2 participants", opt3Players: "3 participants", opt4Players: "4 participants",
+                labelTimer: "TIMER", labelTimerSec: "TIMER (SEC, 5–120)", labelPhaseTimer: "PHASE 1 (SEC, 10–120)", labelArrows: "ARROWS",
+                labelBgmKui: "BACKGROUND KUI", kuiDefault: "Default melody", kuiNone: "No music",
+                labelDombraKui: "KUI (MELODY)", labelStreak: "WIN STREAK", streak5: "5 answers", streak7: "7 answers (standard)", streak10: "10 answers (hard)",
                 optEasy: "6 sec", optMedium: "5 sec", optHard: "4 sec", optImpossible: "3 sec",
-                comingSoon: "I'll figure something out for this later",
                 step1: "<b>Step 1:</b> Copy the prompt and send it to ChatGPT, Yandex Alice, or Gemini along with your lesson material.",
                 promptText: 'You are a professional teacher. Create 30 test questions based on my text. The response format must be STRICTLY a valid JSON array, without extra words and without markdown. Structure: {"q": "Question", "correct": "Correct", "wrong": ["Wrong 1", "Wrong 2", "Wrong 3"]}. Lesson text: [INSERT TEXT]',
                 promptTextKoje: 'You are a professional teacher. Create 7 (or more) test questions based on my text for the 7 stages of Nauryz Koje cooking. The response format must be STRICTLY a valid JSON array, without extra words and without markdown. Structure: {"q": "Question", "correct": "Correct", "wrong": ["Wrong 1", "Wrong 2", "Wrong 3"]}. Lesson text: [INSERT TEXT]',
                 kojeSetupNote: "🍲 Nauryz Koje mode: 7 sequential cooking stages. Paste your test or leave blank to use built-in questions.",
                 koiSetupNote: "🐑 Qoi Koteru mode: Phase 1 — earn energy within timer (+15/+10/+5), Phase 2 — squats costing 1, 2, 3...",
                 step2: "<b>Step 2:</b> Copy the AI's response, paste it here, and load it into the game.",
-                btnCopy: "Copy AI prompt", btnSave: "Save and start game"
+                btnCopy: "Copy AI prompt", btnCopied: "✓ Copied!", btnSave: "Save and start game"
             }
         };
 
@@ -202,13 +219,28 @@
                 Scenes25D.SteppeBgScene.mount(document.getElementById('steppe-bg-canvas'));
             }
             const savedLang = localStorage.getItem('siteLanguage') || 'ru';
+            const noteEl = document.getElementById('setup-mode-note');
+            const group1 = document.getElementById('group-param-1');
+            const group2 = document.getElementById('group-param-2');
+            const group3 = document.getElementById('group-param-3');
+            const group4 = document.getElementById('group-param-4');
+            const groupKui = document.getElementById('group-kui');
+            const bgmSelect = document.getElementById('select-bgm-kui');
+
+            if (bgmSelect) {
+                const savedBgmKui = localStorage.getItem('bgm_kui') || 'bgm.mp3';
+                if (bgmSelect.querySelector(`option[value="${savedBgmKui}"]`)) {
+                    bgmSelect.value = savedBgmKui;
+                }
+                bgmSelect.addEventListener('change', () => {
+                    localStorage.setItem('bgm_kui', bgmSelect.value || 'bgm.mp3');
+                });
+            }
 
             // Если открыта домбра, перестраиваем селекторы под её параметры
             if (currentGame === 'dombra') {
-                setLanguage(savedLang);
                 const lbl1 = document.getElementById('label-param-1');
-                lbl1.removeAttribute('data-i18n');
-                lbl1.innerText = "КҮЙ / КЮЙ";
+                lbl1.setAttribute('data-i18n', 'labelDombraKui');
                 const sel1 = document.getElementById('select-param-1');
                 sel1.innerHTML = `
                     <option value="adai.mp3">Құрманғазы - Адай</option>
@@ -220,19 +252,22 @@
                 if (savedKui) sel1.value = savedKui;
 
                 const lbl2 = document.getElementById('label-param-2');
-                lbl2.removeAttribute('data-i18n');
-                lbl2.innerText = "ЖЕҢІС СЕРИЯСЫ / СТРИК";
+                lbl2.setAttribute('data-i18n', 'labelStreak');
                 const sel2 = document.getElementById('select-param-2');
                 sel2.innerHTML = `
-                    <option value="5">5 ответов</option>
-                    <option value="7" selected>7 ответов (стандарт)</option>
-                    <option value="10">10 ответов (сложно)</option>
+                    <option value="5" data-i18n="streak5">5 ответов</option>
+                    <option value="7" selected data-i18n="streak7">7 ответов (стандарт)</option>
+                    <option value="10" data-i18n="streak10">10 ответов (сложно)</option>
                 `;
                 const savedStreak = localStorage.getItem('dombra_streak');
                 if (savedStreak) sel2.value = savedStreak;
 
-                // Таймер для домбры не нужен, скрываем третий блок
-                document.getElementById('group-param-3').style.display = 'none';
+                group1.style.display = 'flex';
+                group2.style.display = 'flex';
+                group3.style.display = 'none';
+                group4.style.display = 'none';
+                if (groupKui) groupKui.style.display = 'none';
+                setLanguage(savedLang);
             } else if (currentGame === 'sadak') {
                 if (window.app && typeof app.initSettings === 'function') {
                     app.initSettings();
@@ -255,21 +290,26 @@
                         secInput.value = sanitizeSadakSeconds(secInput.value);
                     });
                 }
-                document.getElementById('group-param-2').style.display = 'flex';
-                document.getElementById('group-param-3').style.display = 'flex';
-                document.getElementById('group-param-4').style.display = 'flex';
+                group1.style.display = 'flex';
+                group2.style.display = 'flex';
+                group3.style.display = 'flex';
+                group4.style.display = 'flex';
+                if (groupKui) groupKui.style.display = 'flex';
             } else if (currentGame === 'koje') {
                 if (window.app && typeof app.initSettings === 'function') {
                     app.initSettings();
                 }
-                document.getElementById('group-param-1').style.display = 'none';
-                document.getElementById('group-param-2').style.display = 'none';
-                document.getElementById('group-param-3').style.display = 'none';
-                document.getElementById('group-param-4').style.display = 'none';
+                group1.style.display = 'none';
+                group2.style.display = 'none';
+                group3.style.display = 'none';
+                group4.style.display = 'none';
+                if (groupKui) groupKui.style.display = 'flex';
                 const promptEl = document.getElementById('prompt-to-copy');
                 if (promptEl) promptEl.setAttribute('data-i18n-val', 'promptTextKoje');
-                const noteEl = document.querySelector('[data-i18n="comingSoon"]');
-                if (noteEl) noteEl.setAttribute('data-i18n', 'kojeSetupNote');
+                if (noteEl) {
+                    noteEl.setAttribute('data-i18n', 'kojeSetupNote');
+                    noteEl.style.display = 'block';
+                }
                 setLanguage(savedLang);
             } else if (currentGame === 'koi') {
                 if (window.app && typeof app.initSettings === 'function') {
@@ -277,8 +317,10 @@
                 }
                 const lbl3 = document.getElementById('label-param-3');
                 if (lbl3) lbl3.setAttribute('data-i18n', 'labelPhaseTimer');
-                const noteEl = document.querySelector('[data-i18n="comingSoon"]');
-                if (noteEl) noteEl.setAttribute('data-i18n', 'koiSetupNote');
+                if (noteEl) {
+                    noteEl.setAttribute('data-i18n', 'koiSetupNote');
+                    noteEl.style.display = 'block';
+                }
                 setLanguage(savedLang);
 
                 const sel3 = document.getElementById('select-param-3');
@@ -294,14 +336,19 @@
                         secInput.value = sanitizeKoiSeconds(secInput.value);
                     });
                 }
-                document.getElementById('group-param-2').style.display = 'flex';
-                document.getElementById('group-param-3').style.display = 'flex';
-                document.getElementById('group-param-4').style.display = 'none';
+                group1.style.display = 'flex';
+                group2.style.display = 'flex';
+                group3.style.display = 'flex';
+                group4.style.display = 'none';
+                if (groupKui) groupKui.style.display = 'flex';
             } else {
                 // Стандартная инициализация селекторов для остальных игр (через app.js)
                 if (window.app && typeof app.initSettings === 'function') {
                     app.initSettings();
                 }
+                group1.style.display = 'flex';
+                group4.style.display = 'none';
+                if (groupKui) groupKui.style.display = 'flex';
                 setLanguage(savedLang);
             }
         });
@@ -322,6 +369,9 @@
             });
             localStorage.setItem('siteLanguage', lang);
             localStorage.setItem('gameLang', lang);
+            if (typeof window.updateSiteFooterLang === 'function') {
+                window.updateSiteFooterLang(lang);
+            }
         }
 
         function toggleSidebar() {
@@ -364,6 +414,11 @@
                 }
             }
 
+            const bgmSelect = document.getElementById('select-bgm-kui');
+            if (bgmSelect && currentGame !== 'dombra') {
+                localStorage.setItem('bgm_kui', bgmSelect.value || 'bgm.mp3');
+            }
+
             if (currentGame === 'dombra') {
                 // Сохраняем настройки домбры в localStorage
                 const kui = document.getElementById('select-param-1').value;
@@ -402,9 +457,34 @@
         // Копирование промпта
         function copyPrompt() {
             const promptText = document.getElementById('prompt-to-copy');
-            promptText.select();
-            document.execCommand('copy');
-            alert('Промпт скопирован!');
+            const btn = document.getElementById('btn-copy-prompt');
+            const lang = localStorage.getItem('siteLanguage') || 'ru';
+            const dict = translations[lang] || translations.ru;
+            if (!promptText) return;
+
+            const showCopied = () => {
+                if (!btn) return;
+                btn.innerText = dict.btnCopied || '✓ Скопировано!';
+                btn.classList.add('is-copied');
+                clearTimeout(btn._copyTimer);
+                btn._copyTimer = setTimeout(() => {
+                    const curLang = localStorage.getItem('siteLanguage') || 'ru';
+                    btn.innerText = (translations[curLang] || translations.ru).btnCopy;
+                    btn.classList.remove('is-copied');
+                }, 1800);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(promptText.value).then(showCopied).catch(() => {
+                    promptText.select();
+                    document.execCommand('copy');
+                    showCopied();
+                });
+            } else {
+                promptText.select();
+                document.execCommand('copy');
+                showCopied();
+            }
         }
     </script>
     <footer class="site-footer is-home">

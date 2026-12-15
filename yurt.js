@@ -115,8 +115,11 @@
 
     const YURT_UI = {
         ru: {
-            navTitle: 'Úly Dala Oıyndary',
+            navTitle: 'Úly Dala Oiyndary',
             menuHome: '🏠 Басты бет / Главная',
+            labelBgmKui: 'ФОНОВЫЙ КЮЙ',
+            kuiDefault: 'Стандартная мелодия',
+            kuiNone: 'Без музыки',
             catSolo: '👤 На одного',
             catDuo: '👥 На двоих',
             catQuad: '🏆 До 4 игроков',
@@ -174,6 +177,9 @@
         kk: {
             navTitle: 'Úly Dala Oiyndary',
             menuHome: '🏠 Басты бет',
+            labelBgmKui: 'ФОНДЫҚ КҮЙ',
+            kuiDefault: 'Әдепкі әуен',
+            kuiNone: 'Музыкасыз',
             catSolo: '👤 Бір ойыншыға',
             catDuo: '👥 Екі ойыншыға',
             catQuad: '🏆 4 ойыншыға дейін',
@@ -231,6 +237,9 @@
         en: {
             navTitle: 'Úly Dala Oiyndary',
             menuHome: '🏠 Home',
+            labelBgmKui: 'BACKGROUND KUI',
+            kuiDefault: 'Default melody',
+            kuiNone: 'No music',
             catSolo: '👤 Solo',
             catDuo: '👥 2 Players',
             catQuad: '🏆 Up to 4',
@@ -505,9 +514,23 @@
         startBgm();
     }
 
+    const VALID_BGM_KUIS = ['bgm.mp3', 'adai.mp3', 'balbyrauyn.mp3', 'erke.mp3', 'saryarka.mp3', 'none'];
+    function getSelectedBgmKui() {
+        const saved = localStorage.getItem('bgm_kui') || 'bgm.mp3';
+        return VALID_BGM_KUIS.includes(saved) ? saved : 'bgm.mp3';
+    }
+
     function startBgm() {
         const bgm = getBgmElement();
         if (!bgm) return;
+        const selected = getSelectedBgmKui();
+        if (selected === 'none') {
+            stopBgm();
+            return;
+        }
+        if (bgm.getAttribute('src') !== selected) {
+            bgm.setAttribute('src', selected);
+        }
         bgm.loop = true;
         bgm.volume = BGM_VOLUME;
         if (!bgm.paused) {
@@ -562,6 +585,14 @@
         adviceTimer: null,
 
         init() {
+            const bgmSel = document.getElementById('yurt-bgm-kui');
+            if (bgmSel) {
+                bgmSel.value = getSelectedBgmKui();
+                bgmSel.addEventListener('change', () => {
+                    localStorage.setItem('bgm_kui', bgmSel.value || 'bgm.mp3');
+                    startBgm();
+                });
+            }
             this.applyLanguage();
             bindBgmLifecycle();
             startBgm();

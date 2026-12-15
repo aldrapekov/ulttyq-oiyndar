@@ -123,6 +123,30 @@
         };
     }
 
+    function updateResponsiveCamera(camera, baseFov, targetAspect, maxFov) {
+        if (!camera || !camera.aspect) return;
+        if (!camera.userData.baseCamSaved) {
+            camera.userData.baseCamSaved = true;
+            camera.userData.baseZ = camera.position.z;
+            camera.userData.baseY = camera.position.y;
+        }
+        const minAspect = targetAspect || 1.85;
+        if (camera.aspect < minAspect) {
+            const ratio = minAspect / Math.max(0.55, camera.aspect);
+            const cappedFov = Math.min(maxFov || 56, Math.max(baseFov, baseFov + (ratio - 1) * 14));
+            camera.fov = cappedFov;
+            const fovFactor = Math.tan(THREE.MathUtils.degToRad(baseFov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(cappedFov * 0.5));
+            const zScale = Math.min(2.2, Math.max(1, ratio * fovFactor));
+            camera.position.z = camera.userData.baseZ * zScale;
+            camera.position.y = camera.userData.baseY * (1 + (zScale - 1) * 0.35);
+        } else {
+            camera.fov = baseFov;
+            camera.position.z = camera.userData.baseZ;
+            camera.position.y = camera.userData.baseY;
+        }
+        camera.updateProjectionMatrix();
+    }
+
     function createBaseScene(skyColor) {
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(skyColor || 0xaee2ff);
@@ -926,7 +950,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 300;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.9, 68);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -1075,7 +1099,7 @@
                 const w = container.clientWidth || 500;
                 const h = container.clientHeight || 400;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.8, 64);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -1270,7 +1294,7 @@
                 const w = container.clientWidth || 420;
                 const h = container.clientHeight || 420;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 42, 1.75, 64);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -1609,7 +1633,7 @@
                 const w = container.clientWidth || 500;
                 const h = container.clientHeight || 400;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.8, 64);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -1837,7 +1861,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 300;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 38, 1.5, 58);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -2345,7 +2369,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.65, 62);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -2844,7 +2868,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.95, 68);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -3379,7 +3403,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.65, 62);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -3636,7 +3660,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.75, 64);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -3931,7 +3955,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 42, 1.9, 68);
                 renderer.setSize(w, h, false);
             };
             resize();
@@ -4184,7 +4208,7 @@
                 const w = container.clientWidth || 600;
                 const h = container.clientHeight || 360;
                 camera.aspect = w / h;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera(camera, 40, 1.6, 60);
                 renderer.setSize(w, h, false);
             };
             resize();

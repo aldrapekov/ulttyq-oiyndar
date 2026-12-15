@@ -190,7 +190,7 @@ const baganaGame = {
 
             this.players.forEach(p => {
                 const panel = document.createElement('div');
-                panel.className = `sadak-player-zone p${p.id}-color`;
+                panel.className = `sadak-player-zone p${p.id}-color${p.isAI ? ' is-ai-panel' : ''}`;
 
                 if (p.isAI) {
                     panel.innerHTML = `

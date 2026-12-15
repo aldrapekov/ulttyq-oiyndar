@@ -153,7 +153,11 @@ const audaryspakGame = {
 
         const aiBox = document.getElementById('aud-ai-status');
         const p2Box = document.getElementById('aud-p2-controls');
-        if (aiBox) aiBox.style.display = (this.mode === 'pve') ? 'flex' : 'none';
+        if (aiBox) {
+            aiBox.style.display = (this.mode === 'pve') ? 'flex' : 'none';
+            const zone = aiBox.closest('.sadak-player-zone');
+            if (zone) zone.classList.toggle('is-ai-panel', this.mode === 'pve');
+        }
         if (p2Box) p2Box.style.display = (this.mode === 'pve') ? 'none' : 'flex';
 
         setAudLanguage(getAudLang());

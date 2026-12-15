@@ -108,11 +108,25 @@
     <!-- ЭКРАН ПОДГОТОВКИ ТЕСТА (В СТИЛЕ menu.html?game=baige) -->
     <div id="yurt-setup-modal" class="content-overlay yurt-setup-overlay active">
         <div class="setup-card">
+            <div class="controls-row" style="margin-bottom: 14px;">
+                <div class="control-group" style="flex: 1 1 240px;">
+                    <span class="control-label" data-yurt-i18n="labelBgmKui">ФОНОВЫЙ КЮЙ</span>
+                    <select class="control-select" id="yurt-bgm-kui">
+                        <option value="bgm.mp3" data-yurt-i18n="kuiDefault">Стандартная мелодия</option>
+                        <option value="adai.mp3">Құрманғазы — Адай</option>
+                        <option value="balbyrauyn.mp3">Құрманғазы — Балбырауын</option>
+                        <option value="erke.mp3">Ә. Желдібаев — Ерке сылқым</option>
+                        <option value="saryarka.mp3">Құрманғазы — Сарыарқа</option>
+                        <option value="none" data-yurt-i18n="kuiNone">Без музыки</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="step-title" data-yurt-i18n-html="step1Html"><b>Шаг 1:</b> Скопируйте задание и отправьте его в ChatGPT, Яндекс Алису или Gemini вместе с материалом урока (ориентир — 7 вопросов под 7 этапов).</div>
-            <textarea id="yurt-prompt-text" class="step-textarea" readonly style="height: 85px; background: #f8f9fa;"></textarea>
+            <textarea id="yurt-prompt-text" class="step-textarea step-textarea-prompt" readonly></textarea>
 
             <div class="step-title" data-yurt-i18n-html="step2Html"><b>Шаг 2:</b> Скопируйте ответ от ИИ, вставьте сюда и загрузите в игру.</div>
-            <textarea id="yurt-quiz-input" class="step-textarea" style="height: 115px; margin-bottom: 10px;"></textarea>
+            <textarea id="yurt-quiz-input" class="step-textarea step-textarea-input" style="margin-bottom: 10px;"></textarea>
 
             <div class="yurt-validation-msg" id="yurt-validation-msg"></div>
 

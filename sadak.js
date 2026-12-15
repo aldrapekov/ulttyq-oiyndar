@@ -255,7 +255,7 @@
 
             this.players.forEach((p) => {
                 const zone = document.createElement('div');
-                zone.className = `sadak-player-zone p${p.id}-color is-active-turn`;
+                zone.className = `sadak-player-zone p${p.id}-color is-active-turn${p.isBot ? ' is-ai-panel' : ''}`;
                 zone.id = `sd-zone-${p.id}`;
 
                 const statsHtml = `

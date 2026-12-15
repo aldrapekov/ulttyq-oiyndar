@@ -99,6 +99,7 @@ const app = {
             modeEl: document.getElementById('select-param-1') || document.getElementById('mode-select'),
             playersEl: document.getElementById('select-param-2') || document.getElementById('players-select'),
             diffEl: document.getElementById('select-param-3') || document.getElementById('difficulty-select'),
+            kuiEl: document.getElementById('select-bgm-kui'),
             playersWrap: document.getElementById('group-param-2') || document.getElementById('wrap-players'),
             diffWrap: document.getElementById('group-param-3') || document.getElementById('wrap-difficulty'),
             langEl: document.getElementById('lang-select')
@@ -106,25 +107,31 @@ const app = {
     },
 
     initSettings() {
-        const { modeEl, playersEl, diffEl } = this._getSelects();
+        const { modeEl, playersEl, diffEl, kuiEl } = this._getSelects();
         const urlParams = new URLSearchParams(window.location.search);
         const gameType = urlParams.get('game') || 'arkan';
+        const supportsFour = (gameType === 'baige' || gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi');
         if (modeEl && modeEl.id === 'select-param-1') {
-            const supportsMixed = (gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi');
             modeEl.innerHTML = `
-                <option value="pve" data-i18n="optPve">игрок vs ИИ</option>
-                ${supportsMixed ? '<option value="mixed" data-i18n="optMixed">смешанный (игроки + ИИ)</option>' : ''}
+                <option value="pve" data-i18n="optPve">1 игрок vs ИИ</option>
+                ${supportsFour ? '<option value="mixed" data-i18n="optMixed">смешанный (игроки + ИИ)</option>' : ''}
                 <option value="pvp" data-i18n="optPvp">игрок vs игрок</option>
             `;
         }
         if (playersEl && playersEl.id === 'select-param-2') {
             playersEl.innerHTML = `
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
+                <option value="2" data-i18n="opt2Players">2 участника</option>
+                <option value="3" data-i18n="opt3Players">3 участника</option>
+                <option value="4" data-i18n="opt4Players">4 участника</option>
             `;
         }
-        [modeEl, playersEl, diffEl].forEach(el => {
+        if (kuiEl) {
+            const savedKui = localStorage.getItem('bgm_kui') || 'bgm.mp3';
+            if (kuiEl.querySelector(`option[value="${savedKui}"]`)) {
+                kuiEl.value = savedKui;
+            }
+        }
+        [modeEl, playersEl, diffEl, kuiEl].forEach(el => {
             if (el && !el.dataset.boundChange) {
                 el.addEventListener('change', () => this.saveSettings());
                 el.dataset.boundChange = '1';
@@ -137,7 +144,10 @@ const app = {
     },
 
     saveSettings() {
-        const { modeEl, playersEl, diffEl, langEl } = this._getSelects();
+        const { modeEl, playersEl, diffEl, langEl, kuiEl } = this._getSelects();
+        if (kuiEl) {
+            localStorage.setItem('bgm_kui', kuiEl.value || 'bgm.mp3');
+        }
         if (modeEl) {
             localStorage.setItem('gameMode', modeEl.value);
             if (langEl) localStorage.setItem('gameLang', langEl.value);
@@ -149,7 +159,11 @@ const app = {
 
     loadSettings() {
         this.mode = localStorage.getItem('gameMode') || 'pve';
-        const { modeEl, playersEl, diffEl, langEl } = this._getSelects();
+        const { modeEl, playersEl, diffEl, langEl, kuiEl } = this._getSelects();
+        if (kuiEl) {
+            const savedKui = localStorage.getItem('bgm_kui') || 'bgm.mp3';
+            kuiEl.value = kuiEl.querySelector(`option[value="${savedKui}"]`) ? savedKui : 'bgm.mp3';
+        }
         if (modeEl) {
             if (!modeEl.querySelector(`option[value="${this.mode}"]`)) {
                 this.mode = 'pve';
@@ -187,15 +201,12 @@ const app = {
         }
 
         const { playersWrap, diffWrap } = this._getSelects();
+        const supportsFour = (gameType === 'baige' || gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi');
         if (diffWrap && gameType !== 'dombra' && gameType !== 'koje') {
-            diffWrap.style.display = (isPve || ((gameType === 'asyk' || gameType === 'bagana') && this.mode === 'mixed') || gameType === 'sadak' || gameType === 'koi') ? 'flex' : 'none';
+            diffWrap.style.display = (isPve || (supportsFour && this.mode === 'mixed') || gameType === 'sadak' || gameType === 'koi') ? 'flex' : 'none';
         }
         if (playersWrap && gameType !== 'dombra' && gameType !== 'koje') {
-            if (gameType === 'asyk' || gameType === 'sadak' || gameType === 'bagana' || gameType === 'koi') {
-                playersWrap.style.display = 'flex';
-            } else {
-                playersWrap.style.display = (isPve || gameType !== 'baige') ? 'none' : 'flex';
-            }
+            playersWrap.style.display = supportsFour ? 'flex' : 'none';
         }
 
         let p2Name = isPve ? t.bot : t.p + ' 2';
@@ -207,6 +218,12 @@ const app = {
         setDisplay('at-ai-status', isPve ? 'flex' : 'none'); setDisplay('at-p2-controls', isPve ? 'none' : 'flex');
         setDisplay('as-ai-status', isPve ? 'flex' : 'none'); setDisplay('as-p2-controls', isPve ? 'none' : 'block');
         setDisplay('kq-ai-status', isPve ? 'flex' : 'none'); setDisplay('kq-p2-controls', isPve ? 'none' : 'flex');
+
+        ['at-ai-status', 'kq-ai-status'].forEach((aiId) => {
+            const aiEl = document.getElementById(aiId);
+            const zone = aiEl ? aiEl.closest('.arkan-zone') : null;
+            if (zone) zone.classList.toggle('is-ai-panel', isPve);
+        });
     },
 
     startGame(type) {
@@ -217,11 +234,13 @@ const app = {
 
     goHome() {
         stopTimer();
+        if (typeof baigeGame !== 'undefined' && baigeGame.clearBotTimers) baigeGame.clearBotTimers();
         window.location.href = 'index.html'; // Возврат на главный экран с видео
     },
 
     showWin(text) {
         stopTimer();
+        if (typeof baigeGame !== 'undefined' && baigeGame.clearBotTimers) baigeGame.clearBotTimers();
         setTxt('winner-text', text);
         document.getElementById('modal').classList.add('active');
     },
@@ -319,12 +338,25 @@ const arkanGame = {
     }
 };
 
-// --- ЛОГИКА БӘЙГЕ ---
+// --- ЛОГИКА БӘЙГЕ (2–4 участника, режимы PvE / Mixed / PvP) ---
 const baigeGame = {
-    players: [], active: false,
+    players: [],
+    active: false,
+    botTimers: [],
+    clearBotTimers() {
+        this.botTimers.forEach(id => clearInterval(id));
+        this.botTimers = [];
+    },
     start() {
-        this.active = true; document.getElementById('modal').classList.remove('active');
-        const count = app.mode === 'pve' ? 2 : parseInt(localStorage.getItem('gamePlayers') || '2');
+        this.clearBotTimers();
+        this.active = true;
+        document.getElementById('modal').classList.remove('active');
+        const mode = (app.mode === 'mixed' || app.mode === 'pvp') ? app.mode : 'pve';
+        const rawCount = parseInt(localStorage.getItem('gamePlayers') || '2', 10);
+        const count = Math.max(2, Math.min(4, Number.isFinite(rawCount) ? rawCount : 2));
+        const humanCount = mode === 'pvp' ? count : (mode === 'mixed' ? (count === 2 ? 1 : 2) : 1);
+        const isPure1v1Pve = (mode === 'pve' && count === 2);
+
         const trackDiv = document.getElementById('race-track');
         if (window.Scenes25D && Scenes25D.BaigeScene) {
             Scenes25D.BaigeScene.init(trackDiv, count);
@@ -332,49 +364,68 @@ const baigeGame = {
         const controlsDiv = document.getElementById('baige-controls'); controlsDiv.innerHTML = '';
         this.players = [];
         const lang = getAppLang();
+        const diff = localStorage.getItem('gameDiff') || 'medium';
+        const botStepMs = diffMap[diff] || 5000;
 
-        for(let i=1; i<=count; i++) {
-            this.players.push({ id: i, progress: 92 });
-            const pName = (app.mode === 'pve' && i === 2) ? UI[lang].bot : UI[lang].p + ' ' + i;
-            const panel = document.createElement('div'); panel.className = `player-panel p${i}-color`;
-            if (app.mode === 'pve' && i === 2) {
+        for (let i = 1; i <= count; i++) {
+            const isBot = i > humanCount;
+            this.players.push({ id: i, progress: 92, isBot });
+            const pName = isBot ? `${UI[lang].bot} ${count > 2 ? i : ''}`.trim() : UI[lang].p + ' ' + i;
+            const panel = document.createElement('div');
+            panel.className = `player-panel p${i}-color${isBot ? ' is-ai-panel' : ''}`;
+            if (isBot) {
                 panel.innerHTML = `<div class="player-header">${pName}</div><div class="ai-status" style="display:flex; flex:1; font-size:1.1rem;">${UI[lang].aiRace}</div>`;
             } else {
                 panel.innerHTML = `<div class="player-header">${pName}</div>
-                                   ${i===1 && app.mode==='pve' ? '<div class="timer-container" id="bg-timer-box"><div class="timer-bar" id="bg-timer"></div></div>' : ''}
+                                   ${i === 1 && isPure1v1Pve ? '<div class="timer-container" id="bg-timer-box"><div class="timer-bar" id="bg-timer"></div></div>' : ''}
                                    <div class="baige-q-box" id="bq-${i}">...</div><div class="baige-options" id="bopt-${i}"></div>`;
             }
-            controlsDiv.appendChild(panel); this.nextQ(i);
+            controlsDiv.appendChild(panel);
+            if (!isBot) {
+                this.nextQ(i, isPure1v1Pve);
+            } else if (!isPure1v1Pve) {
+                const tid = setInterval(() => {
+                    if (!this.active) return;
+                    this.applyMove(i);
+                }, botStepMs);
+                this.botTimers.push(tid);
+            }
         }
     },
-    nextQ(id) {
-        if (!this.active || (app.mode === 'pve' && id === 2)) return; 
+    nextQ(id, isPure1v1Pve) {
+        const pObj = this.players[id - 1];
+        if (!this.active || !pObj || pObj.isBot) return;
         const data = generateQuestionData(); setTxt(`bq-${id}`, data.text);
         const div = document.getElementById(`bopt-${id}`);
-        if(div) {
+        if (div) {
             div.innerHTML = '';
             data.options.forEach(opt => {
                 let b = document.createElement('button'); b.className = 'baige-btn'; b.innerText = opt;
-                b.onclick = () => this.check(id, opt, data.correct, b); div.appendChild(b);
+                b.onclick = () => this.check(id, opt, data.correct, b, isPure1v1Pve); div.appendChild(b);
             });
         }
-        if(app.mode === 'pve' && id === 1) startPveTimer('bg-timer', () => { this.applyMove(2); this.nextQ(1); }); 
+        if (isPure1v1Pve && id === 1) startPveTimer('bg-timer', () => { this.applyMove(2); this.nextQ(1, true); });
     },
-    check(id, val, corr, btn) {
-        if(!this.active) return;
-        if(val == corr) { playSnd('correct'); this.applyMove(id); if(this.active) this.nextQ(id); } 
-        else { playSnd('wrong'); btn.style.background = '#555'; setTimeout(()=> btn.style.background='', 300); if(app.mode === 'pve' && id === 1) { this.applyMove(2); if(this.active) this.nextQ(1); } }
+    check(id, val, corr, btn, isPure1v1Pve) {
+        if (!this.active) return;
+        if (val == corr) { playSnd('correct'); this.applyMove(id); if (this.active) this.nextQ(id, isPure1v1Pve); }
+        else { playSnd('wrong'); btn.style.background = '#555'; setTimeout(() => btn.style.background = '', 300); if (isPure1v1Pve && id === 1) { this.applyMove(2); if (this.active) this.nextQ(1, true); } }
     },
     applyMove(id) {
-        const pIndex = id - 1; this.players[pIndex].progress -= 10;
-        if(this.players[pIndex].progress < 5) this.players[pIndex].progress = 5;
+        const pIndex = id - 1;
+        if (!this.players[pIndex] || !this.active) return;
+        this.players[pIndex].progress -= 10;
+        if (this.players[pIndex].progress < 5) this.players[pIndex].progress = 5;
         if (window.Scenes25D && Scenes25D.BaigeScene) {
             Scenes25D.BaigeScene.setProgress(id, this.players[pIndex].progress, true);
         }
         const lang = getAppLang();
-        if(this.players[pIndex].progress <= 5) {
-            this.active = false; stopTimer();
-            const pName = (app.mode === 'pve' && id === 2) ? UI[lang].bot : UI[lang].p + ' ' + id;
+        if (this.players[pIndex].progress <= 5) {
+            this.active = false;
+            this.clearBotTimers();
+            stopTimer();
+            const isBot = this.players[pIndex].isBot;
+            const pName = isBot ? `${UI[lang].bot} ${this.players.length > 2 ? id : ''}`.trim() : UI[lang].p + ' ' + id;
             app.showWin(pName + UI[lang].win);
         }
     }
@@ -477,11 +528,47 @@ const kyzquuGame = {
     }
 };
 
-// --- ЕДИНСТВЕННЫЙ АВТОЗАПУСК ---
+// --- ФОНОВЫЙ КЮЙ И ЕДИНЫЙ АВТОЗАПУСК ---
+const VALID_BGM_KUIS = ['bgm.mp3', 'adai.mp3', 'balbyrauyn.mp3', 'erke.mp3', 'saryarka.mp3', 'none'];
+function initPlatformBgm() {
+    const bgm = document.getElementById('bgm');
+    if (!bgm) return;
+    let selectedKui = localStorage.getItem('bgm_kui') || 'bgm.mp3';
+    if (!VALID_BGM_KUIS.includes(selectedKui)) selectedKui = 'bgm.mp3';
+
+    if (selectedKui === 'none') {
+        try { bgm.pause(); } catch (e) {}
+        return;
+    }
+    if (bgm.getAttribute('src') !== selectedKui) {
+        bgm.setAttribute('src', selectedKui);
+    }
+    bgm.loop = true;
+    bgm.volume = 0.25;
+
+    const unlockEvts = ['pointerdown', 'touchstart', 'click', 'keydown'];
+    const detach = () => unlockEvts.forEach(ev => document.removeEventListener(ev, tryStart, true));
+    const tryStart = () => {
+        if (!bgm.paused) { detach(); return; }
+        const p = bgm.play();
+        if (p && typeof p.then === 'function') {
+            p.then(detach).catch(() => {});
+        } else {
+            detach();
+        }
+    };
+    unlockEvts.forEach(ev => document.addEventListener(ev, tryStart, { capture: true, passive: true }));
+    window.addEventListener('pagehide', () => {
+        detach();
+        try { bgm.pause(); bgm.currentTime = 0; } catch (e) {}
+    });
+    tryStart();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    app.updateInterface(); 
+    app.updateInterface();
     if (document.getElementById('arkan-screen')) arkanGame.start();
     if (document.getElementById('baige-screen')) baigeGame.start();
     if (document.getElementById('kyzquu-screen')) kyzquuGame.start();
-    const bgm = document.getElementById('bgm'); if (bgm && bgm.paused) { bgm.volume = 0.3; bgm.play().catch(()=>{}); }
+    initPlatformBgm();
 });
